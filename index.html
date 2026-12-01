@@ -167,16 +167,16 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button>
  </div>
  <div class="card" id="sensitiveGate" style="margin-top:12px">
-   <h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3>
-   <p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
-   <label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
-   <button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
-   <p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
+<h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3>
+<p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
+<label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+<button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
+<p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
 </div>
 <div id="sensitiveZone" class="hidden">
 <div class="card" style="margin-bottom:12px">
-  <button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
-  <p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
+<button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
+<p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
 </div>
 <div class="card" style="margin-top:12px">
   <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
@@ -205,10 +205,10 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
  </div>
 
 <div class="card" style="margin-top:12px;border:2px solid #ef4444">
-  <h3>🗑️ Réinitialisation</h3>
-  <p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
-  <button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
-  <p class="small muted">Il faudra confirmer 2 fois.</p>
+<h3>🗑️ Réinitialisation</h3>
+<p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
+<button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
+<p class="small muted">Il faudra confirmer 2 fois.</p>
 </div>
 </div>
 </section>
@@ -405,7 +405,7 @@ function loadCloudFields(){const c=cloudConfig();if($('sbUrl'))$('sbUrl').value=
 function saveCloudConfig(){const url=$('sbUrl').value.trim().replace(/\/+$/,''),key=$('sbKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){throw Error('URL Supabase ou clé publique invalide.')}localStorage.setItem(CLOUD_CFG,JSON.stringify({url,key}));return {url,key}}
 async function cloudAuth(path,body){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.msg||j.message||j.error_description||'Erreur d’authentification');return j}
 async function cloudSignUp(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||password.length<8)throw Error('Saisissez un e-mail et un mot de passe cloud de 8 caractères minimum.');const j=await cloudAuth('signup',{email,password});if(j.access_token){cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudMessage('Compte créé et connecté. Synchronisation…');await cloudSync()}else cloudMessage('Compte créé. Vérifiez votre e-mail si la confirmation est demandée, puis connectez-vous.')}catch(e){cloudMessage(e.message)}}
-async function cloudLogin(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password)throw Error('Saisissez votre e-mail et votre mot de passe cloud.');const j=await cloudAuth('token?grant_type=password',{email,password});cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudDirty=false;cloudMessage('Connecté. Récupération des données…');await cloudSync();if(cloudTimer)clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(navigator.onLine&&!cloudDirty&&cloudSession)cloudPull().catch(()=>{})},30000)}catch(e){cloudMessage(e.message)}}
+async function cloudLogin(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password)throw Error('Saisissez votre e-mail et votre mot de passe cloud.');const j=await cloudAuth('token?grant_type=password',{email,password});cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudDirty=false;cloudMessage('Connecté. Récupération des données…');await cloudSync();if(cloudTimer)clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(navigator.onLine&&!cloudDirty&&cloudSession)cloudPull().catch(()=>{})},5000)}catch(e){cloudMessage(e.message)}}
 async function cloudAccess(){if(!cloudSession)throw Error('Connectez-vous au compte cloud.');if(cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-60){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});const j=await r.json();if(!r.ok)throw Error('Session cloud expirée. Reconnectez-vous.');cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j))}return cloudSession.access_token}
 
 async function cloudRequest(path,opts={}){
@@ -440,45 +440,20 @@ loadCloudFields();
 initLock();
 
 async function showSensitive(){
-  const p=document.getElementById('sensitivePass').value;
-  const msg=document.getElementById('sensitiveMsg');
-  if(!p){msg.textContent='Tape ton mot de passe.';return;}
-  try{
-    const raw=JSON.parse(localStorage.getItem(STORE));
-    const k=await derive(p, unb64(raw.salt));
-    await decryptData(raw, k);
-    document.getElementById('sensitiveZone').classList.remove('hidden');
-    document.getElementById('sensitiveGate').classList.add('hidden');
-    document.getElementById('sensitivePass').value='';
-  }catch(e){ msg.textContent='Mot de passe incorrect.'; }
+ const p=document.getElementById('sensitivePass').value; const msg=document.getElementById('sensitiveMsg');
+ if(!p){msg.textContent='Tape ton mot de passe.';return;}
+ try{ const raw=JSON.parse(localStorage.getItem(STORE)); const k=await derive(p, unb64(raw.salt)); await decryptData(raw, k);
+  document.getElementById('sensitiveZone').classList.remove('hidden'); document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';
+ }catch(e){ msg.textContent='Mot de passe incorrect.'; }
 }
-function hideSensitive(){
-  var z=document.getElementById('sensitiveZone');
-  var g=document.getElementById('sensitiveGate');
-  if(z) z.classList.add('hidden');
-  if(g) g.classList.remove('hidden');
-  var p=document.getElementById('sensitivePass'); if(p) p.value='';
-  var m=document.getElementById('sensitiveMsg'); if(m) m.textContent='';
-}
+function hideSensitive(){ var z=document.getElementById('sensitiveZone'); var g=document.getElementById('sensitiveGate'); if(z) z.classList.add('hidden'); if(g) g.classList.remove('hidden'); var p=document.getElementById('sensitivePass'); if(p) p.value=''; var m=document.getElementById('sensitiveMsg'); if(m) m.textContent=''; }
 async function resetAllData(){
-  if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;
-  if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;
-  try{
-    db={equipment:[],jobs:[]};
-    await persist();
-    if(typeof renderAll==="function") renderAll();
-    alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.');
-    hideSensitive();
-  }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }
+ if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;
+ if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;
+ try{ db={equipment:[],jobs:[]}; await persist(); if(typeof renderAll==="function") renderAll(); alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.'); hideSensitive(); }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }
 }
-function startAutoSync(){
-  if(window.cloudTimer) clearInterval(window.cloudTimer);
-  if(!cloudSession) return;
-  window.cloudTimer = setInterval(function(){
-    if(navigator.onLine && !cloudDirty && cloudSession){
-      cloudPull().catch(function(){});
-    }
-  }, 30000);
-}
+function startAutoSync(){ if(window.cloudTimer) clearInterval(window.cloudTimer); if(!cloudSession) return; window.cloudTimer=setInterval(function(){ if(navigator.onLine && !cloudDirty && cloudSession){ cloudPull().catch(function(){}); } }, 5000); }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
+window.addEventListener('focus', function(){ if(cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
 </script>
 </body></html>
