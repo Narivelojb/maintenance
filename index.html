@@ -166,7 +166,15 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
  <div class="card" style="margin-top:12px">
   <h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button>
  </div>
- <div class="card" style="margin-top:12px">
+ <div class="card" id="sensitiveGate" style="margin-top:12px">
+   <h3>🔒 Synchro et mot de passe — protégé</h3>
+   <p class="small muted">La synchronisation et le changement de mot de passe sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
+   <label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+   <button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
+   <p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
+</div>
+<div id="sensitiveZone" class="hidden">
+<div class="card" style="margin-top:12px">
   <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
   <label>Nouveau mot de passe</label><input id="passA" type="password">
   <label>Confirmer le nouveau mot de passe</label><input id="passB" type="password">
@@ -191,6 +199,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   </div>
   <p id="cloudStatus" class="small muted">Cloud non configuré. Les données restent enregistrées sur cet appareil.</p>
  </div>
+</div>
 </section>
 <footer>Gestion de maintenance by Narivelo 2026</footer>
 </div>
@@ -418,5 +427,21 @@ window.addEventListener('offline',()=>cloudMessage('Hors ligne : les données so
 
 loadCloudFields();
 initLock();
+
+async function showSensitive(){
+  const p=document.getElementById('sensitivePass').value;
+  const msg=document.getElementById('sensitiveMsg');
+  if(!p){msg.textContent='Tape ton mot de passe.';return;}
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORE));
+    const k=await derive(p, unb64(raw.salt));
+    await decryptData(raw, k);
+    document.getElementById('sensitiveZone').classList.remove('hidden');
+    document.getElementById('sensitiveGate').classList.add('hidden');
+    document.getElementById('sensitivePass').value='';
+  }catch(e){
+    msg.textContent='Mot de passe incorrect.';
+  }
+}
 </script>
 </body></html>
