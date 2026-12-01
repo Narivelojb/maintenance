@@ -174,6 +174,10 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
 </div>
 <div id="sensitiveZone" class="hidden">
+<div class="card" style="margin-bottom:12px">
+  <button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro et le mot de passe</button>
+  <p class="small muted">Clique ici après avoir synchronisé, pour recacher la synchro et le mot de passe.</p>
+</div>
 <div class="card" style="margin-top:12px">
   <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
   <label>Nouveau mot de passe</label><input id="passA" type="password">
@@ -234,7 +238,7 @@ async function unlock(){const p=$('pass').value;try{const raw=JSON.parse(localSt
 function msg(t){$('lockMsg').textContent=t}
 function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll()}
 function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
-function showTab(id,btn){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
+function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
 function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
 function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));$('statTotal').textContent=db.equipment.length;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${e.hours} h • Prochaine échéance : ${e.last+e.interval} h</p><strong>${s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes'}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
@@ -439,9 +443,15 @@ async function showSensitive(){
     document.getElementById('sensitiveZone').classList.remove('hidden');
     document.getElementById('sensitiveGate').classList.add('hidden');
     document.getElementById('sensitivePass').value='';
-  }catch(e){
-    msg.textContent='Mot de passe incorrect.';
-  }
+  }catch(e){ msg.textContent='Mot de passe incorrect.'; }
+}
+function hideSensitive(){
+  var z=document.getElementById('sensitiveZone');
+  var g=document.getElementById('sensitiveGate');
+  if(z) z.classList.add('hidden');
+  if(g) g.classList.remove('hidden');
+  var p=document.getElementById('sensitivePass'); if(p) p.value='';
+  var m=document.getElementById('sensitiveMsg'); if(m) m.textContent='';
 }
 </script>
 </body></html>
