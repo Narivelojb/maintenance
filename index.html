@@ -236,7 +236,7 @@ function initLock(){const raw=localStorage.getItem(STORE);$('firstSetup').classL
 async function createPassword(){const p=$('newPass').value;if(p.length<6){return msg('Le mot de passe doit contenir au moins 6 caractères.')}if(p!==$('confirmPass').value)return msg('Les deux mots de passe ne correspondent pas.');try{const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);localStorage.setItem(STORE+'_salt',b64(salt));db={equipment:[],jobs:[]};await persist();openApp()}catch(e){msg('Chiffrement indisponible sur ce navigateur. Ouvrez le fichier dans un navigateur compatible.')} }
 async function unlock(){const p=$('pass').value;try{const raw=JSON.parse(localStorage.getItem(STORE));const salt=unb64(raw.salt);key=await derive(p,salt);db=await decryptData(raw);openApp()}catch(e){msg('Mot de passe incorrect ou données illisibles.')} }
 function msg(t){$('lockMsg').textContent=t}
-function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll()}
+function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); startAutoSync(); cloudSync().catch(function(){}); } else { startAutoSync(); } }
 function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
@@ -452,6 +452,17 @@ function hideSensitive(){
   if(g) g.classList.remove('hidden');
   var p=document.getElementById('sensitivePass'); if(p) p.value='';
   var m=document.getElementById('sensitiveMsg'); if(m) m.textContent='';
+}
+// --- AUTO-SYNC : quand tu ouvres l'appli, elle va chercher les dernières données toute seule ---
+function startAutoSync(){
+  if(window.cloudTimer) clearInterval(window.cloudTimer);
+  if(!cloudSession) return;
+  // Toutes les 30 secondes, si tu n'as rien modifié, elle va chercher les nouveautés
+  window.cloudTimer = setInterval(function(){
+    if(navigator.onLine && !cloudDirty && cloudSession){
+      cloudPull().catch(function(){});
+    }
+  }, 30000);
 }
 </script>
 </body></html>
