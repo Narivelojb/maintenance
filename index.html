@@ -167,16 +167,16 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button>
  </div>
  <div class="card" id="sensitiveGate" style="margin-top:12px">
-   <h3>🔒 Synchro et mot de passe — protégé</h3>
-   <p class="small muted">La synchronisation et le changement de mot de passe sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
+   <h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3>
+   <p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
    <label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
    <button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
    <p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
 </div>
 <div id="sensitiveZone" class="hidden">
 <div class="card" style="margin-bottom:12px">
-  <button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro et le mot de passe</button>
-  <p class="small muted">Clique ici après avoir synchronisé, pour recacher la synchro et le mot de passe.</p>
+  <button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
+  <p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
 </div>
 <div class="card" style="margin-top:12px">
   <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
@@ -203,6 +203,13 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   </div>
   <p id="cloudStatus" class="small muted">Cloud non configuré. Les données restent enregistrées sur cet appareil.</p>
  </div>
+
+<div class="card" style="margin-top:12px;border:2px solid #ef4444">
+  <h3>🗑️ Réinitialisation</h3>
+  <p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
+  <button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
+  <p class="small muted">Il faudra confirmer 2 fois.</p>
+</div>
 </div>
 </section>
 <footer>Gestion de maintenance by Narivelo 2026</footer>
@@ -453,11 +460,20 @@ function hideSensitive(){
   var p=document.getElementById('sensitivePass'); if(p) p.value='';
   var m=document.getElementById('sensitiveMsg'); if(m) m.textContent='';
 }
-// --- AUTO-SYNC : quand tu ouvres l'appli, elle va chercher les dernières données toute seule ---
+async function resetAllData(){
+  if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;
+  if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;
+  try{
+    db={equipment:[],jobs:[]};
+    await persist();
+    if(typeof renderAll==="function") renderAll();
+    alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.');
+    hideSensitive();
+  }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }
+}
 function startAutoSync(){
   if(window.cloudTimer) clearInterval(window.cloudTimer);
   if(!cloudSession) return;
-  // Toutes les 30 secondes, si tu n'as rien modifié, elle va chercher les nouveautés
   window.cloudTimer = setInterval(function(){
     if(navigator.onLine && !cloudDirty && cloudSession){
       cloudPull().catch(function(){});
