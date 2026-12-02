@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12304a">
+<title>Gestion Maintenance</title>
+<link rel="icon" href="./icon-cle.png?v=cle1">
+<link rel="apple-touch-icon" href="./icon-cle.png?v=cle1">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1d4ed8">
+<style>
+:root{--navy:#12304a;--blue:#176b9b;--bg:#f3f6f8;--card:#fff;--text:#182532;--muted:#657482;--line:#dce4ea;--green:#16834a;--orange:#bd6a00;--red:#bd3030}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:var(--navy);color:white;padding:18px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 0}
+button,.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer;font-size:14px}
+button.secondary,.btn.secondary{background:#e7eef3;color:var(--navy)}button.danger{background:#a92d2d}button:disabled{opacity:.5}
+nav button{white-space:nowrap;background:#e1eaf0;color:var(--navy)}nav button.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 2px 8px #19344a0a}
+.stat{font-size:28px;font-weight:800;margin-top:4px}.muted{color:var(--muted)}.small{font-size:12px}
+h2{font-size:20px;margin:10px 0 14px}h3{font-size:16px;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+label{display:block;font-weight:650;font-size:13px;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd6de;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--text)}
+textarea{min-height:76px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:700}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;font-size:12px;font-weight:750}.ok{background:#e3f4ea;color:var(--green)}.soon{background:#fff0d8;color:var(--orange)}.late{background:#fde6e6;color:var(--red)}
+.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#e9f2f8;color:#23485f;margin:12px 0}.warning{background:#fff1dc;color:#794600}.dangerbox{background:#fdeaea;color:#8d2020}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;background:white}
+.item p{margin:5px 0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.actions button{padding:8px 10px;font-size:12px}
+#lock{position:fixed;inset:0;background:var(--navy);display:grid;place-items:center;padding:20px;z-index:10}
+.lockbox{width:min(420px,100%);background:white;border-radius:18px;padding:24px}.lockbox h2{margin-top:0}
+footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25px 10px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.wrap{padding:12px}.stat{font-size:24px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:12px}}
+/* Mode sombre */
+:root[data-theme="dark"]{
+ --navy:#0b1b2a;--blue:#247eae;--bg:#101820;--card:#1b2833;--text:#e6edf3;
+ --muted:#a2b0bc;--line:#344553;--green:#55c889;--orange:#f0b65d;--red:#ff7777;
+ color-scheme:dark;
+}
+:root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .item{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:none}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea{background:#14212b;color:var(--text);border-color:#435564}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#8797a4}
+:root[data-theme="dark"] button.secondary,
+:root[data-theme="dark"] .btn.secondary,
+:root[data-theme="dark"] nav button{background:#293b49;color:#e6edf3}
+:root[data-theme="dark"] nav button.active{background:#247eae;color:white}
+:root[data-theme="dark"] .notice{background:#20394a;color:#c5e5f8}
+:root[data-theme="dark"] .notice.warning{background:#49391f;color:#ffdda0}
+:root[data-theme="dark"] .notice.dangerbox{background:#482626;color:#ffc1c1}
+:root[data-theme="dark"] .pill.ok{background:#173c2b;color:#82e0ac}
+:root[data-theme="dark"] .pill.soon{background:#493719;color:#ffd18a}
+:root[data-theme="dark"] .pill.late{background:#482626;color:#ffaaaa}
+:root[data-theme="dark"] th{color:var(--muted)}
+:root[data-theme="dark"] #lock{background:var(--navy)}
+:root[data-theme="dark"] .lockbox{background:var(--card);color:var(--text)}
+:root[data-theme="dark"] .lockbox input{background:#14212b;color:var(--text);border-color:#435564}
+</style>
+</head>
+<body>
+<div id="lock">
+ <div class="lockbox">
+  <h2>🔧 Gestion Maintenance</h2>
+  <p class="muted">Application locale — vos données restent sur cet appareil.</p>
+  <div id="firstSetup" class="hidden">
+   <label>Créer un mot de passe</label><input id="newPass" type="password" autocomplete="new-password" placeholder="6 caractères minimum">
+   <label>Confirmer le mot de passe</label><input id="confirmPass" type="password" autocomplete="new-password">
+   <button style="width:100%;margin-top:14px" onclick="createPassword()">Créer et ouvrir</button>
+  </div>
+  <div id="login">
+   <label>Mot de passe</label><input id="pass" type="password" autocomplete="current-password" placeholder="Votre mot de passe">
+   <button style="width:100%;margin-top:14px" onclick="unlock()">Déverrouiller</button>
+  </div>
+  <p id="lockMsg" class="small" style="color:#bd3030"></p>
+ </div>
+</div>
+<header><div><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div class="row"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div></header>
+<div class="wrap">
+<nav>
+ <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button>
+ <button data-tab="equipment" onclick="showTab('equipment',this)">Équipements</button>
+ <button data-tab="interventions" onclick="showTab('interventions',this)">Interventions</button>
+ <button data-tab="backup" onclick="showTab('backup',this)">Sauvegarde</button>
+</nav>
+<section id="dashboard">
+ <h2>Vue générale</h2>
+ <div class="grid">
+  <div class="card"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div></div>
+  <div class="card"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div></div>
+  <div class="card"><div class="muted">En retard</div><div class="stat" id="statLate">0</div></div>
+  <div class="card"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div></div>
+ </div>
+ <h2>Alertes de maintenance</h2><div id="alerts"></div>
+ <div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div>
+</section>
+<section id="equipment" class="hidden">
+ <div class="row between"><h2>Parc des équipements</h2><button onclick="openEquipmentForm()">+ Ajouter</button></div>
+ <div id="equipmentForm" class="card hidden">
+  <h3 id="formTitle">Nouvel équipement</h3>
+  <input type="hidden" id="editId">
+  <div class="formgrid">
+   <div>
+  <label>Nom de l'équipement *</label>
+  <input id="eqName" list="equipmentChoices"
+         placeholder="Choisir ou saisir un équipement" required>
+  <datalist id="equipmentChoices"></datalist>
+</div>
+   <div><label>Type d’équipement</label><input id="eqType" list="typeChoices" placeholder="Ex. Moteur électrique, pompe..." value="Moteur électrique"><datalist id="typeChoices"><option value="Moteur électrique"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
+   <div><label>Référence / numéro</label><input id="eqRef" placeholder="Ex. MTR-001"></div>
+   <div><label>Emplacement</label><input id="eqPlace" placeholder="Ex. Salle des machines"></div>
+   <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="number" min="0" step="0.1" placeholder="Ex. 1250"></div>
+   <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="number" min="1" step="1" placeholder="Ex. 500"></div>
+   <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="number" min="0" step="0.1" placeholder="Ex. 1000"></div>
+   <div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="number" min="0" step="1" value="50"></div>
+  </div>
+  <label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea>
+  <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div>
+  <p class="small muted">Pour un équipement neuf, mettez le compteur actuel dans « Heures actuelles » et 0 dans « Dernier entretien à ».</p>
+ </div>
+ <div class="row" style="margin:12px 0"><input id="filterEq" placeholder="Rechercher un équipement..." oninput="renderEquipment()"></div>
+ <div id="equipmentList"></div>
+</section>
+<section id="interventions" class="hidden">
+ <h2>Enregistrer une intervention</h2>
+ <div class="card">
+  <div class="formgrid">
+   <div>
+  <label>Nom de l'équipement *</label>
+  <select id="jobEquipment" required onchange="updateJobEquipmentType()">
+    <option value="">-- Choisir un équipement --</option>
+  </select>
+</div>
+   <div><label>Type d’équipement</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
+   <div><label>Date *</label><input id="jobDate" type="date"></div>
+   <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
+   <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
+   <div><label>Compteur au moment de l'intervention (h)</label><input id="jobHours" type="number" min="0" step="0.1"></div>
+  </div>
+  <label>Travaux effectués / pièces remplacées *</label><textarea id="jobDesc" placeholder="Décrire les travaux réalisés..."></textarea>
+  <label>Technicien / responsable</label><input id="jobTech" placeholder="Nom du technicien">
+  <div class="actions"><button onclick="saveJob()">Enregistrer l'intervention</button></div>
+  <p class="small muted">Une intervention de type « Entretien préventif » remet à zéro le calcul de l'intervalle à partir du compteur saisi.</p>
+ </div>
+ <h2>Historique</h2><div id="jobList"></div>
+</section>
+<section id="backup" class="hidden">
+ <h2>Sauvegarde et sécurité</h2>
+ <div class="notice warning">Important : les données sont stockées sur cet appareil et dans ce navigateur. Exportez régulièrement une sauvegarde et conservez-la ailleurs. La désinstallation ou l'effacement des données du navigateur peut supprimer les données locales.</div>
+ <div class="card">
+  <h3>Exporter une sauvegarde</h3><p class="muted small">Fichier JSON contenant vos données chiffrées. Gardez votre mot de passe pour pouvoir le restaurer.</p>
+  <button onclick="exportBackup()">Télécharger la sauvegarde</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Restaurer une sauvegarde</h3><label>Choisir un fichier de sauvegarde JSON</label><input id="backupFile" type="file" accept=".json,application/json">
+  <button style="margin-top:10px" onclick="importBackup()">Restaurer</button>
+ </div>
+ <div class="card" style="margin-top:12px">
+  <h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button>
+ </div>
+ <div class="card" id="sensitiveGate" style="margin-top:12px">
+<h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3>
+<p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
+<label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+<button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
+<p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
+</div>
+<div id="sensitiveZone" class="hidden">
+<div class="card" style="margin-bottom:12px">
+<button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
+<p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
+</div>
+<div class="card" style="margin-top:12px">
+  <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
+  <label>Nouveau mot de passe</label><input id="passA" type="password">
+  <label>Confirmer le nouveau mot de passe</label><input id="passB" type="password">
+  <button style="margin-top:10px" onclick="changePassword()">Changer le mot de passe</button>
+ </div>
+
+ <div class="card" style="margin-top:12px">
+  <h3>☁️ Synchronisation entre appareils</h3>
+  <p class="small muted">Connectez le même compte sur l'ordinateur et le téléphone pour partager les équipements et interventions. Les changements locaux restent disponibles hors ligne et seront envoyés lors du retour d'Internet.</p>
+  <div class="notice warning small">Pour activer le cloud, créez un projet Supabase et exécutez le script SQL fourni dans le ZIP. N'utilisez jamais une clé « service_role » ici : uniquement la clé publique « anon » ou « publishable ».</div>
+  <label>URL du projet Supabase</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" inputmode="url">
+  <label>Clé publique Supabase (anon / publishable)</label><input id="sbKey" placeholder="eyJ... ou sb_publishable_..." autocomplete="off">
+  <div class="formgrid">
+   <div><label>Adresse e-mail du compte</label><input id="sbEmail" type="email" placeholder="vous@exemple.com"></div>
+   <div><label>Mot de passe du compte cloud</label><input id="sbPassword" type="password" placeholder="Mot de passe Supabase"></div>
+  </div>
+  <div class="actions">
+   <button onclick="cloudSignUp()">Créer le compte cloud</button>
+   <button class="secondary" onclick="cloudLogin()">Se connecter</button>
+   <button class="secondary" onclick="cloudSync()">Synchroniser maintenant</button>
+   <button class="danger" onclick="cloudLogout()">Déconnecter</button>
+  </div>
+  <p id="cloudStatus" class="small muted">Cloud non configuré. Les données restent enregistrées sur cet appareil.</p>
+ </div>
+
+<div class="card" style="margin-top:12px;border:2px solid #ef4444">
+<h3>🗑️ Réinitialisation</h3>
+<p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
+<button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
+<p class="small muted">Il faudra confirmer 2 fois.</p>
+</div>
+</div>
+</section>
+<footer>Gestion de maintenance by Narivelo 2026</footer>
+</div>
+<script>
+const STORE='gm_encrypted_v1';
+const THEME_STORE='gm_theme_v1';
+let key=null, db={equipment:[],jobs:[]};
+const $=id=>document.getElementById(id);
+function applyTheme(theme){
+  const chosen=theme==='dark'?'dark':'light';
+  document.documentElement.dataset.theme=chosen;
+  const btn=$('themeBtn');
+  if(btn)btn.textContent=chosen==='dark'?'☀️ Mode clair':'🌙 Mode sombre';
+}
+function toggleTheme(){
+  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  localStorage.setItem(THEME_STORE,next);
+  applyTheme(next);
+}
+applyTheme(localStorage.getItem(THEME_STORE)||'light');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const enc=new TextEncoder(), dec=new TextDecoder();
+function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+async function derive(pass,salt){const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encryptData(data,k=key){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,enc.encode(JSON.stringify(data)));return {iv:b64(iv),data:b64(ct)}}
+async function decryptData(blob,k=key){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},k,unb64(blob.data));return JSON.parse(dec.decode(pt))}
+async function persist(){const blob=await encryptData(db);localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob}));if(cloudSession&&navigator.onLine){cloudDirty=true;cloudPush().catch(e=>cloudMessage('Sauvegarde locale effectuée ; synchronisation en attente : '+e.message))}}
+function initLock(){const raw=localStorage.getItem(STORE);$('firstSetup').classList.toggle('hidden',!!raw);$('login').classList.toggle('hidden',!raw)}
+async function createPassword(){const p=$('newPass').value;if(p.length<6){return msg('Le mot de passe doit contenir au moins 6 caractères.')}if(p!==$('confirmPass').value)return msg('Les deux mots de passe ne correspondent pas.');try{const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);localStorage.setItem(STORE+'_salt',b64(salt));db={equipment:[],jobs:[]};await persist();openApp()}catch(e){msg('Chiffrement indisponible sur ce navigateur. Ouvrez le fichier dans un navigateur compatible.')} }
+async function unlock(){const p=$('pass').value;try{const raw=JSON.parse(localStorage.getItem(STORE));const salt=unb64(raw.salt);key=await derive(p,salt);db=await decryptData(raw);openApp()}catch(e){msg('Mot de passe incorrect ou données illisibles.')} }
+function msg(t){$('lockMsg').textContent=t}
+function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); startAutoSync(); cloudSync().catch(function(){}); } else { startAutoSync(); } }
+function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
+function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
+function status(e){const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
+function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
+function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));$('statTotal').textContent=db.equipment.length;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${e.hours} h • Prochaine échéance : ${e.last+e.interval} h</p><strong>${s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes'}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
+function renderEquipment(){
+ const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');
+ if(!list)return;
+ list.innerHTML='';
+ const filtered=db.equipment.filter(e=>(e.name+' '+e.ref+' '+e.type+' '+e.place).toLowerCase().includes(q));
+ const groups=new Map();
+ filtered.forEach(e=>{
+   const name=(e.name||'').trim();
+   const groupKey=name.toLocaleLowerCase('fr');
+   if(!groups.has(groupKey))groups.set(groupKey,{name,items:[]});
+   groups.get(groupKey).items.push(e);
+ });
+ const sortedGroups=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
+ sortedGroups.forEach(group=>{
+   const card=document.createElement('div');
+   card.className='item';
+   const rows=group.items.map(e=>{
+     const st=status(e);
+     return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+       <div class="row between"><strong>${esc(e.ref||'Équipement sans référence')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
+       <p class="small muted">${esc(e.type||'Type non précisé')} • ${esc(e.place||'Emplacement non précisé')}</p>
+       <div class="row"><span><b>${e.hours}</b> h compteur</span><span>Entretien tous les ${e.interval} h</span></div>
+       <p class="small">${st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h'} • Dernier entretien à ${e.last} h</p>
+       ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
+       <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
+     </div>`;
+   }).join('');
+   card.innerHTML=`<div class="row between"><strong>${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
+   list.appendChild(card);
+ });
+ if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
+}
+function openEquipmentForm(){ $('equipmentForm').classList.remove('hidden');$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes'].forEach(x=>$(x).value='');$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
+function closeEquipmentForm(){$('equipmentForm').classList.add('hidden')}
+function fillEquipmentChoices(){
+  const list=$('equipmentChoices');
+  if(!list)return;
+
+  list.innerHTML='';
+
+  db.equipment.forEach(e=>{
+    const option=document.createElement('option');
+    option.value=e.name;
+    list.appendChild(option);
+  });
+}
+function saveEquipment(){
+  const id=$('editId').value,
+  name=$('eqName').value.trim(),
+  hours=Number($('eqHours').value),
+  interval=Number($('eqInterval').value),
+  last=$('eqLast').value===''?0:Number($('eqLast').value),
+  warning=Number($('eqWarning').value||0);
+
+  if(!name||$('eqHours').value===''||!Number.isFinite(hours)||hours<0||!interval||interval<1||last<0||hours<last){
+    alert('Vérifiez le nom, les heures, l’intervalle et le dernier entretien.');
+    return;
+  }
+
+  const old=db.equipment.find(e=>e.id===id);
+
+  const e={
+    id:id||uid(),
+    name,
+    type:$('eqType').value,
+    ref:$('eqRef').value.trim(),
+    place:$('eqPlace').value.trim(),
+    hours,
+    interval,
+    last,
+    warning,
+    notes:$('eqNotes').value.trim()
+  };
+
+  if(old)Object.assign(old,e);
+  else db.equipment.push(e);
+
+  persist().then(()=>{
+    closeEquipmentForm();
+    renderAll();
+    fillEquipmentChoices();
+  });
+}
+function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=e.hours;$('eqInterval').value=e.interval;$('eqLast').value=e.last;$('eqWarning').value=e.warning;$('eqNotes').value=e.notes;window.scrollTo({top:0,behavior:'smooth'})}
+function addHours(id){const e=db.equipment.find(x=>x.id===id),v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
+function deleteEquipment(id){if(!confirm('Supprimer cet équipement et son historique associé ?'))return;db.equipment=db.equipment.filter(e=>e.id!==id);db.jobs=db.jobs.filter(j=>j.equipmentId!==id);persist().then(renderAll)}
+function updateJobEquipmentType(){
+ const selectedName=$('jobEquipment').value;
+ const sel=$('jobEquipmentType');
+ const previousId=sel.value;
+ sel.innerHTML='<option value="">-- Choisir le type d’équipement --</option>';
+ const matching=db.equipment
+   .filter(e=>(e.name||'').trim()===selectedName)
+   .sort((a,b)=>(a.type||'').localeCompare(b.type||'','fr',{sensitivity:'base'}));
+ matching.forEach(e=>{
+   const option=document.createElement('option');
+   option.value=e.id;
+   option.textContent=e.type||'Type non précisé';
+   sel.appendChild(option);
+ });
+ if(matching.some(e=>e.id===previousId)) sel.value=previousId;
+ else if(matching.length===1) sel.value=matching[0].id;
+ sel.disabled=!selectedName||matching.length===0;
+}
+function fillJobSelect(){
+  const s=$('jobEquipment');
+  if(!s)return;
+
+  const old=s.value;
+
+  s.innerHTML='<option value="">-- Choisir un équipement --</option>';
+
+  [...new Set(db.equipment.map(e=>(e.name||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}))
+    .forEach(name=>{
+      const option=document.createElement('option');
+      option.value=name;
+      option.textContent=name;
+      s.appendChild(option);
+    });
+
+  // old contient le NOM de l'équipement (option value = nom), pas l'id.
+  // On le restaure tel quel s'il existe encore dans la liste.
+  if(old && [...s.options].some(o=>o.value===old)){
+    s.value=old;
+  }
+  updateJobEquipmentType();
+
+  $('jobDate').value=$('jobDate').value || new Date().toISOString().slice(0,10);
+  if(!$('jobTime').value){
+    const now=new Date();
+    $('jobTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  }
+}
+function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=id;$('jobHours').value=e.hours}
+function saveJob(){const id=$('jobEquipmentType').value,e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=Number($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value===''||!Number.isFinite(h)||h<0){alert('Complétez les champs obligatoires.');return}if(h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:$('jobEquipmentType').value||e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'){e.last=h;if(h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';persist().then(renderAll)}
+function renderJobs(){const box=$('jobList');if(!box)return;box.innerHTML='';db.jobs.forEach(j=>{const d=document.createElement('div');d.className='item';const linkedEquipment=db.equipment.find(e=>e.id===j.equipmentId);const equipmentType=j.equipmentType||linkedEquipment?.type||'';d.innerHTML=`<div class="row between"><strong>${esc(j.equipmentName)}${equipmentType?' • '+esc(equipmentType):''}</strong><span class="small muted">${esc(j.date)}${j.time?' • '+esc(j.time):''}</span></div><p class="small">${esc(j.type)} • ${j.hours} h • ${esc(j.tech||'Responsable non précisé')}</p><p>${esc(j.desc)}</p><div class="actions"><button class="danger" onclick="deleteJob('${j.id}')">Supprimer</button></div>`;box.appendChild(d)});if(!box.children.length)box.innerHTML='<div class="card muted">Aucune intervention enregistrée.</div>'}
+function deleteJob(id){if(!confirm('Supprimer cette intervention ?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);persist().then(renderAll)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportBackup(){const raw=localStorage.getItem(STORE);if(!raw)return;download('sauvegarde-maintenance-'+new Date().toISOString().slice(0,10)+'.json',raw,'application/json')}
+async function importBackup(){const f=$('backupFile').files[0];if(!f)return alert('Choisissez un fichier.');try{const obj=JSON.parse(await f.text());const salt=unb64(obj.salt);const p=prompt('Saisissez le mot de passe utilisé pour cette sauvegarde :');if(p===null)return;const k=await derive(p,salt);const restored=await decryptData(obj,k);if(!Array.isArray(restored.equipment)||!Array.isArray(restored.jobs))throw Error();if(!confirm('Remplacer les données actuelles par la sauvegarde ?'))return;key=k;db=restored;localStorage.setItem(STORE+'_salt',obj.salt);await persist();renderAll();alert('Sauvegarde restaurée.')}catch(e){alert('Fichier invalide ou mot de passe incorrect.')} }
+function exportCSV(){const rows=[['Nom','Type','Référence','Emplacement','Heures actuelles','Dernier entretien (h)','Intervalle (h)','Prochaine échéance (h)','État'],...db.equipment.map(e=>[e.name,e.type,e.ref,e.place,e.hours,e.last,e.interval,e.last+e.interval,status(e).label])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('equipements-maintenance.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+async function changePassword(){const old=$('oldPass').value,a=$('passA').value,b=$('passB').value;if(a.length<6||a!==b)return alert('Le nouveau mot de passe doit avoir au moins 6 caractères et les deux saisies doivent correspondre.');try{const raw=JSON.parse(localStorage.getItem(STORE)),k=await derive(old,unb64(raw.salt));await decryptData(raw,k);const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(a,salt);localStorage.setItem(STORE+'_salt',b64(salt));await persist();['oldPass','passA','passB'].forEach(x=>$(x).value='');alert('Mot de passe modifié.')}catch(e){alert('Mot de passe actuel incorrect.')} }
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;$('installBtn').style.display='inline-block'});
+async function installApp(){if(!installPrompt){alert('Pour installer : ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'}
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+
+// Synchronisation cloud Supabase : une ligne JSONB par compte utilisateur.
+let cloudSession = null, cloudDirty = false, cloudTimer = null;
+const CLOUD_CFG='gm_supabase_config_v1', CLOUD_SESSION='gm_supabase_session_v1';
+function cloudConfig(){return JSON.parse(localStorage.getItem(CLOUD_CFG)||'{}')}
+function cloudMessage(t){const el=$('cloudStatus');if(el)el.textContent=t}
+function loadCloudFields(){const c=cloudConfig();if($('sbUrl'))$('sbUrl').value=c.url||'';if($('sbKey'))$('sbKey').value=c.key||'';const s=JSON.parse(localStorage.getItem(CLOUD_SESSION)||'null');cloudSession=s;if(s)cloudMessage('Connecté au cloud : '+(s.user?.email||'compte actif'));else cloudMessage('Cloud configuré, mais non connecté.')}
+function saveCloudConfig(){const url=$('sbUrl').value.trim().replace(/\/+$/,''),key=$('sbKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){throw Error('URL Supabase ou clé publique invalide.')}localStorage.setItem(CLOUD_CFG,JSON.stringify({url,key}));return {url,key}}
+async function cloudAuth(path,body){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.msg||j.message||j.error_description||'Erreur d’authentification');return j}
+async function cloudSignUp(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||password.length<8)throw Error('Saisissez un e-mail et un mot de passe cloud de 8 caractères minimum.');const j=await cloudAuth('signup',{email,password});if(j.access_token){cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudMessage('Compte créé et connecté. Synchronisation…');await cloudSync()}else cloudMessage('Compte créé. Vérifiez votre e-mail si la confirmation est demandée, puis connectez-vous.')}catch(e){cloudMessage(e.message)}}
+async function cloudLogin(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password)throw Error('Saisissez votre e-mail et votre mot de passe cloud.');const j=await cloudAuth('token?grant_type=password',{email,password});cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudDirty=false;cloudMessage('Connecté. Récupération des données…');await cloudSync();if(cloudTimer)clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(navigator.onLine&&!cloudDirty&&cloudSession)cloudPull().catch(()=>{})},5000)}catch(e){cloudMessage(e.message)}}
+async function cloudAccess(){if(!cloudSession)throw Error('Connectez-vous au compte cloud.');if(cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-60){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});const j=await r.json();if(!r.ok)throw Error('Session cloud expirée. Reconnectez-vous.');cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j))}return cloudSession.access_token}
+
+async function cloudRequest(path,opts={}){
+  const c=saveCloudConfig();
+  const token=await cloudAccess();
+  const r=await fetch(c.url+'/rest/v1/'+path,{
+    ...opts,
+    headers:{
+      'apikey':c.key,
+      'Authorization':'Bearer '+token,
+      'Content-Type':'application/json',
+      'Prefer':'resolution=merge-duplicates,return=minimal',
+      ...(opts.headers||{})
+    }
+  });
+  if(!r.ok){
+    const t=await r.text();
+    throw Error(t||'Erreur de synchronisation');
+  }
+  const t=await r.text();
+  return t ? JSON.parse(t) : null;
+}
+
+async function cloudPush(){if(!cloudSession||!navigator.onLine)return;const payload={equipment:db.equipment,jobs:db.jobs};await cloudRequest('maintenance_data?on_conflict=user_id',{method:'POST',body:JSON.stringify({user_id:cloudSession.user.id,payload,updated_at:new Date().toISOString()})});cloudDirty=false;cloudMessage('Synchronisé avec le cloud à '+new Date().toLocaleTimeString())}
+async function cloudPull(){if(!cloudSession||!navigator.onLine)return;const rows=await cloudRequest('maintenance_data?select=payload,updated_at&user_id=eq.'+encodeURIComponent(cloudSession.user.id),{method:'GET',headers:{'Prefer':'return=representation'}});if(rows&&rows.length){db={equipment:Array.isArray(rows[0].payload?.equipment)?rows[0].payload.equipment:[],jobs:Array.isArray(rows[0].payload?.jobs)?rows[0].payload.jobs:[]};const blob=await encryptData(db);localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob}));renderAll();cloudMessage('Données récupérées du cloud • '+new Date(rows[0].updated_at).toLocaleString())}else{await cloudPush();cloudMessage('Espace cloud initialisé avec les données de cet appareil.')}}
+async function cloudSync(){try{if(!navigator.onLine)throw Error('Pas de connexion Internet. Les données locales restent disponibles.');if(!cloudSession)throw Error('Connectez-vous au compte cloud.');if(cloudDirty)await cloudPush();else await cloudPull()}catch(e){cloudMessage(e.message)}}
+function cloudLogout(){cloudSession=null;cloudDirty=false;localStorage.removeItem(CLOUD_SESSION);if(cloudTimer)clearInterval(cloudTimer);cloudMessage('Déconnecté du cloud. Les données locales sont conservées.')}
+window.addEventListener('online',()=>{if(cloudSession){cloudPush().catch(e=>cloudMessage('Synchronisation en attente : '+e.message))}});
+window.addEventListener('offline',()=>cloudMessage('Hors ligne : les données sont enregistrées localement.'));
+
+loadCloudFields();
+initLock();
+
+async function showSensitive(){
+ const p=document.getElementById('sensitivePass').value; const msg=document.getElementById('sensitiveMsg');
+ if(!p){msg.textContent='Tape ton mot de passe.';return;}
+ try{ const raw=JSON.parse(localStorage.getItem(STORE)); const k=await derive(p, unb64(raw.salt)); await decryptData(raw, k);
+  document.getElementById('sensitiveZone').classList.remove('hidden'); document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';
+ }catch(e){ msg.textContent='Mot de passe incorrect.'; }
+}
+function hideSensitive(){ var z=document.getElementById('sensitiveZone'); var g=document.getElementById('sensitiveGate'); if(z) z.classList.add('hidden'); if(g) g.classList.remove('hidden'); var p=document.getElementById('sensitivePass'); if(p) p.value=''; var m=document.getElementById('sensitiveMsg'); if(m) m.textContent=''; }
+async function resetAllData(){
+ if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;
+ if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;
+ try{ db={equipment:[],jobs:[]}; await persist(); if(typeof renderAll==="function") renderAll(); alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.'); hideSensitive(); }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }
+}
+function startAutoSync(){ if(window.cloudTimer) clearInterval(window.cloudTimer); if(!cloudSession) return; window.cloudTimer=setInterval(function(){ if(navigator.onLine && !cloudDirty && cloudSession){ cloudPull().catch(function(){}); } }, 5000); }
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
+window.addEventListener('focus', function(){ if(cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
+</script>
+</body></html>
