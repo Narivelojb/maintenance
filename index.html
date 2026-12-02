@@ -370,7 +370,9 @@ function fillJobSelect(){
       s.appendChild(option);
     });
 
-  if(db.equipment.some(e=>e.id===old)){
+  // old contient le NOM de l'équipement (option value = nom), pas l'id.
+  // On le restaure tel quel s'il existe encore dans la liste.
+  if(old && [...s.options].some(o=>o.value===old)){
     s.value=old;
   }
   updateJobEquipmentType();
