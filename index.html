@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12304a">
-<title>Gestion Maintenance vNA6</title>
+<title>Gestion Maintenance vNA7</title>
 <link rel="icon" href="./icon-cle.png?v=cle1">
 <link rel="apple-touch-icon" href="./icon-cle.png?v=cle1">
 <link rel="manifest" href="./manifest.json">
@@ -121,6 +121,8 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
    <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
    <div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="text" inputmode="text" placeholder="Ex. 50 ou N/A" value="50"></div>
+   <div><label>Hauteur actuelle (m, de haut en bas)</label><input id="eqHeight" type="text" inputmode="text" placeholder="Ex. 3.5 ou N/A"></div>
+   <div><label>Seuil d'alerte hauteur (m)</label><input id="eqHeightThreshold" type="text" inputmode="text" placeholder="Ex. 1.0 ou N/A"></div>
   </div>
   <label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea>
   <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div>
@@ -257,9 +259,9 @@ function msg(t){$('lockMsg').textContent=t}
 function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); startAutoSync(); cloudSync().catch(function(){}); } else { startAutoSync(); } }
 function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
-function status(e){if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
+function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
 function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
-function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));$('statTotal').textContent=db.equipment.length;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</p><strong>${s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes'}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
+function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));$('statTotal').textContent=db.equipment.length;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</p><strong>${s.heightLow?'Hauteur : '+fmtHours(e.height)+' m (seuil : '+fmtHours(e.heightThreshold)+' m)':(s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes')}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
 function renderEquipment(){
  const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');
  if(!list)return;
@@ -281,10 +283,10 @@ function renderEquipment(){
      return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
        <div class="row between"><strong>${esc(e.ref||'Équipement sans référence')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
        <p class="small muted">${esc(e.type||'Type non précisé')} • ${esc(e.place||'Emplacement non précisé')}</p>
-       <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}</div>
+       <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
        <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
        ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
-       <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
+       <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
      </div>`;
    }).join('');
    card.innerHTML=`<div class="row between"><strong>${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
@@ -292,7 +294,7 @@ function renderEquipment(){
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
 }
-function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes'].forEach(x=>$(x).value='');$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
+function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
 function closeEquipmentForm(){toggleEquipmentForm(false)}
 function fillEquipmentChoices(){
   const list=$('equipmentChoices');
@@ -309,6 +311,8 @@ function fillEquipmentChoices(){
 function saveEquipment(){
   // let et pas const : en N/A on doit réassigner hours/interval/last/warning en "N/A" (const faisait planter : Assignment to constant variable)
   let id=$('editId').value,
+  height=parseHours($('eqHeight')?.value||''),
+  heightThreshold=parseHours($('eqHeightThreshold')?.value||''),
   name=$('eqName').value.trim(),
   hours=parseHours($('eqHours').value),
   interval=parseHours($('eqInterval').value),
@@ -321,6 +325,9 @@ function saveEquipment(){
   }
 
   // Stockage en texte "N/A" : visible partout, jamais transformé en NaN/null par un autre code
+  if(!name||(height!==null&&height<0)||(heightThreshold!==null&&heightThreshold<0)){alert('Vérifiez la hauteur et son seuil (nombre positif ou N/A).');return;}
+  if(height===null){height='N/A';heightThreshold='N/A';}
+  if(String($('eqHeightThreshold')?.value||'').trim().toLowerCase()==='n/a')heightThreshold='N/A';
   if(hours===null){hours='N/A';interval='N/A';last='N/A';warning='N/A';}
   if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval='N/A';
   if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last='N/A';
@@ -337,6 +344,8 @@ function saveEquipment(){
     interval,
     last,
     warning,
+    height,
+    heightThreshold,
     notes:$('eqNotes').value.trim()
   };
 
@@ -350,8 +359,9 @@ function saveEquipment(){
   // 2) Sauvegarde en arrière-plan : un échec cloud ne doit plus annuler l'affichage
   persist().catch(e=>alert('Équipement affiché, mais sauvegarde locale en échec : '+(e.message||e)));
 }
-function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);$('eqNotes').value=e.notes;window.scrollTo({top:0,behavior:'smooth'})}
+function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);if($('eqHeight'))$('eqHeight').value=hoursVal(e.height);if($('eqHeightThreshold'))$('eqHeightThreshold').value=hoursVal(e.heightThreshold);$('eqNotes').value=e.notes;window.scrollTo({top:0,behavior:'smooth'})}
 function addHours(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.hours)){alert('Cet équipement est en N/A : pas de compteur à actualiser.');return}const v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=parseHours(v);if(n===null||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
+function addHeight(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.height)){alert('Cet équipement est en N/A pour la hauteur : modifie-le avec Modifier pour mettre une hauteur.');return}const v=prompt('Nouvelle hauteur actuelle (m, de haut en bas) :',e.height);if(v===null)return;const n=parseHours(v);if(n===null||n<0){alert('Saisissez une hauteur positive ou N/A.');return}e.height=n;try{renderAll()}catch(err){}persist().catch(()=>{});if(!isNA(e.heightThreshold)&&n<=e.heightThreshold)alert('Alerte hauteur : '+e.name+' est à '+n+' m, seuil : '+e.heightThreshold+' m.');}
 function deleteEquipment(id){if(!confirm('Supprimer cet équipement et son historique associé ?'))return;db.equipment=db.equipment.filter(e=>e.id!==id);db.jobs=db.jobs.filter(j=>j.equipmentId!==id);persist().then(renderAll)}
 function updateJobEquipmentType(){
  const selectedName=$('jobEquipment').value;
