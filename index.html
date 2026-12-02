@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12304a">
-<title>Gestion Maintenance vNA3</title>
+<title>Gestion Maintenance vNA4</title>
 <link rel="icon" href="./icon-cle.png?v=cle1">
 <link rel="apple-touch-icon" href="./icon-cle.png?v=cle1">
 <link rel="manifest" href="./manifest.json">
@@ -117,10 +117,10 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <div><label>Type d’équipement</label><input id="eqType" list="typeChoices" placeholder="Ex. Moteur électrique, pompe..." value="Moteur électrique"><datalist id="typeChoices"><option value="Moteur électrique"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
    <div><label>Référence / numéro</label><input id="eqRef" placeholder="Ex. MTR-001"></div>
    <div><label>Emplacement</label><input id="eqPlace" placeholder="Ex. Salle des machines"></div>
-   <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="decimal" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"></div>
-   <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="decimal" placeholder="Ex. 500 ou N/A"></div>
-   <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="decimal" placeholder="Ex. 1000 ou N/A"></div>
-   <div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="text" inputmode="decimal" placeholder="Ex. 50 ou N/A" value="50"></div>
+   <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
+   <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
+   <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
+   <div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="text" inputmode="text" placeholder="Ex. 50 ou N/A" value="50"></div>
   </div>
   <label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea>
   <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div>
@@ -240,6 +240,7 @@ function isNA(v){return v===null||v===undefined||String(v).trim().toLowerCase()=
 function fmtHours(v){return isNA(v)?'N/A':v}
 function hoursVal(v){return isNA(v)?'N/A':v}
 function autoNA(){if(String($('eqHours').value||'').trim().toLowerCase()==='n/a'){['eqInterval','eqLast','eqWarning'].forEach(id=>{$(id).value='N/A'})}}
+function setNA(){['eqHours','eqInterval','eqLast','eqWarning'].forEach(id=>{$(id).value='N/A'})}
 function toggleEquipmentForm(force){const f=$('equipmentForm'),a=$('eqFormArrow');const open=force!==undefined?force:f.classList.contains('hidden');f.classList.toggle('hidden',!open);if(a)a.textContent=open?'▼':'▶';}
 function toggleJobForm(force){const f=$('jobForm'),a=$('jobFormArrow');const open=force!==undefined?force:f.classList.contains('hidden');f.classList.toggle('hidden',!open);if(a)a.textContent=open?'▼':'▶';}
 const enc=new TextEncoder(), dec=new TextDecoder();
@@ -313,22 +314,12 @@ function saveEquipment(){
   last=$('eqLast').value.trim()===''?0:parseHours($('eqLast').value),
   warning=parseHours($('eqWarning').value);
 
-  const na=v=>String(v||'').trim().toLowerCase()==='n/a';
-  if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours!=='N/A'&&hours<0)||(interval!==null&&interval!=='N/A'&&interval<1)||(last!==null&&last!=='N/A'&&last<0)||(warning!==null&&warning!=='N/A'&&warning<0)||(hours!==null&&hours!=='N/A'&&last!==null&&last!=='N/A'&&hours<last)){
+  if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours<0)||(interval!==null&&interval<1)||(last!==null&&last<0)||(warning!==null&&warning<0)||(hours!==null&&last!==null&&hours<last)){
     alert('Vérifiez le nom, les heures, l’intervalle et le dernier entretien.');
     return;
   }
 
-  // Sécurité N/A : on stocke le texte "N/A", pas null/NaN
-  if(hours===null||String($('eqHours').value||'').trim().toLowerCase()==='n/a'){hours='N/A';interval='N/A';last='N/A';warning='N/A';}
-  if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval='N/A';
-  if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last='N/A';
-  if(String($('eqWarning').value||'').trim().toLowerCase()==='n/a')warning='N/A';
-  // Normaliser : tout ce qui n'est ni nombre ni "N/A" devient "N/A" pour les champs N/A, sinon on garde le nombre
-  if(hours!=='N/A'&&hours!==null&&!Number.isFinite(hours))hours='N/A';
-  if(interval!=='N/A'&&interval!==null&&!Number.isFinite(interval))interval='N/A';
-  if(last!=='N/A'&&last!==null&&!Number.isFinite(last))last='N/A';
-  if(warning!=='N/A'&&warning!==null&&!Number.isFinite(warning))warning='N/A';
+  if(hours===null){interval=null;last=null;warning=null;}
   const old=db.equipment.find(e=>e.id===id);
 
   const e={
@@ -418,7 +409,7 @@ async function changePassword(){const old=$('oldPass').value,a=$('passA').value,
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;$('installBtn').style.display='inline-block'});
 async function installApp(){if(!installPrompt){alert('Pour installer : ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'}
-// Service worker désactivé volontairement : il gardait l'ancienne version en cache et N/A ne passait jamais
+// Service worker désactivé volontairement : il gardait l'ancienne version en cache
 
 // Synchronisation cloud Supabase : une ligne JSONB par compte utilisateur.
 let cloudSession = null, cloudDirty = false, cloudTimer = null;
