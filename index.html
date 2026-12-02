@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12304a">
-<title>Gestion Maintenance vNA2</title>
+<title>Gestion Maintenance vNA3</title>
 <link rel="icon" href="./icon-cle.png?v=cle1">
 <link rel="apple-touch-icon" href="./icon-cle.png?v=cle1">
 <link rel="manifest" href="./manifest.json">
@@ -215,6 +215,9 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 <footer>Gestion de maintenance by Narivelo 2026</footer>
 </div>
 <script>
+// Anti-cache : l'ancien service worker gardait l'ancienne version (sans N/A) même après remplacement du fichier
+if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}
+if(window.caches){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}
 const STORE='gm_encrypted_v1';
 const THEME_STORE='gm_theme_v1';
 let key=null, db={equipment:[],jobs:[]};
@@ -310,17 +313,22 @@ function saveEquipment(){
   last=$('eqLast').value.trim()===''?0:parseHours($('eqLast').value),
   warning=parseHours($('eqWarning').value);
 
-  if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours<0)||(interval!==null&&interval<1)||(last!==null&&last<0)||(warning!==null&&warning<0)||(hours!==null&&last!==null&&hours<last)){
+  const na=v=>String(v||'').trim().toLowerCase()==='n/a';
+  if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours!=='N/A'&&hours<0)||(interval!==null&&interval!=='N/A'&&interval<1)||(last!==null&&last!=='N/A'&&last<0)||(warning!==null&&warning!=='N/A'&&warning<0)||(hours!==null&&hours!=='N/A'&&last!==null&&last!=='N/A'&&hours<last)){
     alert('Vérifiez le nom, les heures, l’intervalle et le dernier entretien.');
     return;
   }
 
-  // Sécurité N/A : si Heures actuelles est N/A (texte ou null), tout passe en N/A
-  if(hours===null||String($('eqHours').value||'').trim().toLowerCase()==='n/a'){hours=null;interval=null;last=null;warning=null;}
-  // Si un autre champ seul est en N/A, on le garde en null au lieu de NaN
-  if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval=null;
-  if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last=null;
-  if(String($('eqWarning').value||'').trim().toLowerCase()==='n/a')warning=null;
+  // Sécurité N/A : on stocke le texte "N/A", pas null/NaN
+  if(hours===null||String($('eqHours').value||'').trim().toLowerCase()==='n/a'){hours='N/A';interval='N/A';last='N/A';warning='N/A';}
+  if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval='N/A';
+  if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last='N/A';
+  if(String($('eqWarning').value||'').trim().toLowerCase()==='n/a')warning='N/A';
+  // Normaliser : tout ce qui n'est ni nombre ni "N/A" devient "N/A" pour les champs N/A, sinon on garde le nombre
+  if(hours!=='N/A'&&hours!==null&&!Number.isFinite(hours))hours='N/A';
+  if(interval!=='N/A'&&interval!==null&&!Number.isFinite(interval))interval='N/A';
+  if(last!=='N/A'&&last!==null&&!Number.isFinite(last))last='N/A';
+  if(warning!=='N/A'&&warning!==null&&!Number.isFinite(warning))warning='N/A';
   const old=db.equipment.find(e=>e.id===id);
 
   const e={
@@ -343,7 +351,8 @@ function saveEquipment(){
     closeEquipmentForm();
     renderAll();
     fillEquipmentChoices();
-  });
+    alert('Équipement enregistré : '+name+' • Heures : '+hoursVal(hours));
+  }).catch(e=>alert('Erreur enregistrement : '+(e.message||e)));
 }
 function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);$('eqNotes').value=e.notes;window.scrollTo({top:0,behavior:'smooth'})}
 function addHours(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.hours)){alert('Cet équipement est en N/A : pas de compteur à actualiser.');return}const v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=parseHours(v);if(n===null||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
@@ -409,7 +418,7 @@ async function changePassword(){const old=$('oldPass').value,a=$('passA').value,
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;$('installBtn').style.display='inline-block'});
 async function installApp(){if(!installPrompt){alert('Pour installer : ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'}
-if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+// Service worker désactivé volontairement : il gardait l'ancienne version en cache et N/A ne passait jamais
 
 // Synchronisation cloud Supabase : une ligne JSONB par compte utilisateur.
 let cloudSession = null, cloudDirty = false, cloudTimer = null;
