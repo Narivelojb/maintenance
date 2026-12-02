@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12304a">
-<title>Gestion Maintenance vNA5</title>
+<title>Gestion Maintenance vNA6</title>
 <link rel="icon" href="./icon-cle.png?v=cle1">
 <link rel="apple-touch-icon" href="./icon-cle.png?v=cle1">
 <link rel="manifest" href="./manifest.json">
@@ -307,7 +307,8 @@ function fillEquipmentChoices(){
   });
 }
 function saveEquipment(){
-  const id=$('editId').value,
+  // let et pas const : en N/A on doit réassigner hours/interval/last/warning en "N/A" (const faisait planter : Assignment to constant variable)
+  let id=$('editId').value,
   name=$('eqName').value.trim(),
   hours=parseHours($('eqHours').value),
   interval=parseHours($('eqInterval').value),
@@ -343,9 +344,8 @@ function saveEquipment(){
   else db.equipment.push(e);
 
   // 1) On affiche tout de suite, même si la synchro cloud échoue après
-  closeEquipmentForm();
-  renderAll();
-  fillEquipmentChoices();
+  // try/catch : une erreur d'affichage ne doit jamais bloquer la sauvegarde
+  try{closeEquipmentForm();renderAll();fillEquipmentChoices();}catch(e){console.warn('render',e)}
   alert('Équipement enregistré : '+name+' • Heures : '+hoursVal(hours));
   // 2) Sauvegarde en arrière-plan : un échec cloud ne doit plus annuler l'affichage
   persist().catch(e=>alert('Équipement affiché, mais sauvegarde locale en échec : '+(e.message||e)));
