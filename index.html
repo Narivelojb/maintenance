@@ -103,7 +103,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
  <div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div>
 </section>
 <section id="equipment" class="hidden">
- <div class="row between"><h2>Parc des équipements</h2><button onclick="openEquipmentForm()">+ Ajouter</button></div>
+ <div class="row between"><div class="row" style="cursor:pointer" onclick="toggleEquipmentForm()"><h2 style="margin:0">Parc des équipements</h2><span id="eqFormArrow" style="font-size:20px">▶</span></div><button onclick="openEquipmentForm()">+ Ajouter</button></div>
  <div id="equipmentForm" class="card hidden">
   <h3 id="formTitle">Nouvel équipement</h3>
   <input type="hidden" id="editId">
@@ -124,7 +124,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   </div>
   <label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea>
   <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div>
-  <p class="small muted">Pour un équipement neuf, mettez le compteur actuel dans « Heures actuelles » et 0 dans « Dernier entretien à ». Si l'équipement n'a pas de compteur, tapez <b>N/A</b> dans « Heures actuelles » : les 3 autres champs se remplissent en N/A tout seuls.</p>
+  <p class="small muted">Pour un équipement neuf, mettez le compteur actuel dans « Heures actuelles » et 0 dans « Dernier entretien à ». Tapez <b>N/A</b> dans « Heures actuelles » : les 3 autres champs passent en N/A tout seuls.</p>
  </div>
  <div class="row" style="margin:12px 0"><input id="filterEq" placeholder="Rechercher un équipement..." oninput="renderEquipment()"></div>
  <div id="equipmentList"></div>
@@ -237,6 +237,8 @@ function isNA(v){return v===null||v===undefined||String(v).trim().toLowerCase()=
 function fmtHours(v){return isNA(v)?'N/A':v}
 function hoursVal(v){return isNA(v)?'N/A':v}
 function autoNA(){if(String($('eqHours').value||'').trim().toLowerCase()==='n/a'){['eqInterval','eqLast','eqWarning'].forEach(id=>{$(id).value='N/A'})}}
+function toggleEquipmentForm(force){const f=$('equipmentForm'),a=$('eqFormArrow');const open=force!==undefined?force:f.classList.contains('hidden');f.classList.toggle('hidden',!open);if(a)a.textContent=open?'▼':'▶';}
+function toggleJobForm(force){const f=$('jobForm'),a=$('jobFormArrow');const open=force!==undefined?force:f.classList.contains('hidden');f.classList.toggle('hidden',!open);if(a)a.textContent=open?'▼':'▶';}
 const enc=new TextEncoder(), dec=new TextDecoder();
 function b64(buf){return btoa(String.fromCharCode(...new Uint8Array(buf)))}
 function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
@@ -286,8 +288,8 @@ function renderEquipment(){
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
 }
-function openEquipmentForm(){ $('equipmentForm').classList.remove('hidden');$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes'].forEach(x=>$(x).value='');$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
-function closeEquipmentForm(){$('equipmentForm').classList.add('hidden')}
+function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes'].forEach(x=>$(x).value='');$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
+function closeEquipmentForm(){toggleEquipmentForm(false)}
 function fillEquipmentChoices(){
   const list=$('equipmentChoices');
   if(!list)return;
@@ -389,9 +391,8 @@ function fillJobSelect(){
     $('jobTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   }
 }
-function toggleJobForm(force){const f=$('jobForm'),a=$('jobFormArrow');const open=force!==undefined?force:f.classList.contains('hidden');f.classList.toggle('hidden',!open);if(a)a.textContent=open?'▼':'▶';}
 function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));toggleJobForm(true);$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=id;$('jobHours').value=isNA(e.hours)?'N/A':e.hours}
-function saveJob(){const id=$('jobEquipmentType').value,e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';if(typeof toggleJobForm==='function')toggleJobForm(false);persist().then(renderAll)}
+function saveJob(){const id=$('jobEquipmentType').value,e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
 function renderJobs(){const box=$('jobList');if(!box)return;box.innerHTML='';db.jobs.forEach(j=>{const d=document.createElement('div');d.className='item';const linkedEquipment=db.equipment.find(e=>e.id===j.equipmentId);let equipmentType=j.equipmentType||linkedEquipment?.type||'';if(linkedEquipment&&(equipmentType===linkedEquipment.id))equipmentType=linkedEquipment.type||'';d.innerHTML=`<div class="row between"><strong>${esc(j.equipmentName)}${equipmentType?' • '+esc(equipmentType):''}</strong><span class="small muted">${esc(j.date)}${j.time?' • '+esc(j.time):''}</span></div><p class="small">${esc(j.type)} • ${fmtHours(j.hours)}${isNA(j.hours)?'':' h'} • ${esc(j.tech||'Responsable non précisé')}</p><p>${esc(j.desc)}</p><div class="actions"><button class="danger" onclick="deleteJob('${j.id}')">Supprimer</button></div>`;box.appendChild(d)});if(!box.children.length)box.innerHTML='<div class="card muted">Aucune intervention enregistrée.</div>'}
 function deleteJob(id){if(!confirm('Supprimer cette intervention ?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);persist().then(renderAll)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
