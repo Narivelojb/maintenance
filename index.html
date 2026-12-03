@@ -281,8 +281,8 @@ function renderEquipment(){
    const rows=group.items.map(e=>{
      const st=status(e);
      return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-       <div class="row between"><strong>Pièces/Maintenance : ${esc(e.type||'Non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
-       <p class="small muted">Référence / numéro : ${esc(e.ref||'Sans référence')} • ${esc(e.place||'Emplacement non précisé')}</p>
+       <div class="row between"><strong>${esc(e.type||'Type non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
+       <p class="small muted">${esc(e.ref||'Sans référence')} • ${esc(e.place||'Emplacement non précisé')}</p>
        <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
        <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
        ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
