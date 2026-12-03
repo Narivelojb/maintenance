@@ -83,7 +83,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <p id="lockMsg" class="small" style="color:#bd3030"></p>
  </div>
 </div>
-<header><div><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div class="row"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div></header>
+<header><div><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div id="shipNameHeader" style="text-align:center;flex:1;min-width:180px"><div id="shipNameDisplay" style="font-size:20px;font-weight:800">Navire / Société</div><div class="small" style="opacity:.8">Navire ou société</div></div><div class="row"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div></header>
 <div class="wrap">
 <nav>
  <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button>
@@ -147,7 +147,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <div><label>Compteur au moment de l'intervention (h)</label><input id="jobHours" type="text" inputmode="decimal" placeholder="Ex. 1250 ou N/A"></div>
   </div>
   <label>Travaux effectués / pièces remplacées *</label><textarea id="jobDesc" placeholder="Décrire les travaux réalisés..."></textarea>
-  <label>Technicien / responsable</label><input id="jobTech" placeholder="Nom du technicien">
+  <label>Technicien / responsable *</label><input id="jobTech" placeholder="Nom du technicien" required>
   <div class="actions"><button onclick="saveJob()">Enregistrer l'intervention</button></div>
   <p class="small muted">Une intervention de type « Entretien préventif » remet à zéro le calcul de l'intervalle à partir du compteur saisi.</p>
  </div>
@@ -179,6 +179,14 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 <div class="card" style="margin-bottom:12px">
 <button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
 <p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
+</div>
+<div class="card" style="margin-top:12px">
+  <h3>🚢 Nom du navire / société</h3>
+  <p class="small muted">Ce nom s'affiche en haut, au milieu, à côté de « Gestion de maintenance ». Il ne se change qu'ici, après le mot de passe.</p>
+  <label>Nom du navire ou de la société</label>
+  <input id="shipNameInput" placeholder="Ex. MV ... / Société ...">
+  <button style="margin-top:10px" onclick="saveShipName()">Enregistrer le nom</button>
+  <p id="shipNameMsg" class="small" style="color:#16834a"></p>
 </div>
 <div class="card" style="margin-top:12px">
   <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
@@ -276,7 +284,10 @@ function clearEqFilter(){
 function toggleBackup(){ const c=$('backupContent'); if(!c) return; c.classList.toggle('hidden'); const a=$('backupArrow'); if(a) a.textContent = c.classList.contains('hidden') ? '▶' : '▼'; }
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
-function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
+
+function updateShipNameDisplay(){ const el=$('shipNameDisplay'); if(!el) return; const v=(db.shipName||'').trim(); el.textContent=v||'Navire / Société'; el.style.opacity=v?'1':'.75'; el.style.fontStyle=v?'normal':'italic'; }
+async function saveShipName(){ const v=($('shipNameInput')?.value||'').trim(); db.shipName=v; try{ await persist(); }catch(e){} updateShipNameDisplay(); const m=$('shipNameMsg'); if(m) m.textContent = v ? 'Nom enregistré : '+v : 'Nom effacé.'; }
+function renderAll(){updateShipNameDisplay();renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
 function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));const eqNames=new Set(ss.map(x=>(x.e.name||'').trim().toLowerCase()).filter(Boolean));$('statTotal').textContent=eqNames.size;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}const alertGroups=new Map();
   ss.filter(x=>x.s.cls!=='ok').forEach(x=>{
     const key=(x.e.name||'').trim().toLowerCase()+'|'+x.s.cls+'|'+x.s.label;
@@ -554,7 +565,7 @@ function fillJobSelect(){
   }
 }
 function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));toggleJobForm(true);$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=e.type||'';$('jobEquipmentId').value=id;$('jobHours').value=isNA(e.hours)?'N/A':e.hours}
-function saveJob(){syncJobEquipmentId();const typedType=($('jobEquipmentType').value||'').trim();const eqName=($('jobEquipment').value||'').trim();const id=$('jobEquipmentId').value||(db.equipment.find(x=>(x.name||'').trim()===eqName&&(x.type||'').trim()===typedType)?.id||db.equipment.find(x=>(x.name||'').trim()===eqName)?.id||'');const e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:typedType||e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
+function saveJob(){syncJobEquipmentId();const typedType=($('jobEquipmentType').value||'').trim();const eqName=($('jobEquipment').value||'').trim();const id=$('jobEquipmentId').value||(db.equipment.find(x=>(x.name||'').trim()===eqName&&(x.type||'').trim()===typedType)?.id||db.equipment.find(x=>(x.name||'').trim()===eqName)?.id||'');const e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim(),tech=$('jobTech').value.trim();if(!e||!date||!time||!desc||!tech||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A, technicien / responsable).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:typedType||e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:tech};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
 function renderJobs(){const box=$('jobList');if(!box)return;box.innerHTML='';db.jobs.forEach(j=>{const d=document.createElement('div');d.className='item';const linkedEquipment=db.equipment.find(e=>e.id===j.equipmentId);let equipmentType=j.equipmentType||linkedEquipment?.type||'';if(linkedEquipment&&(equipmentType===linkedEquipment.id))equipmentType=linkedEquipment.type||'';d.innerHTML=`<div class="row between"><strong><span style="color:#ff8c00;font-weight:800">${esc(j.equipmentName)}</span>${equipmentType?' • '+esc(equipmentType):''}</strong><span class="small muted">${esc(j.date)}${j.time?' • '+esc(j.time):''}</span></div><p class="small">${esc(j.type)} • ${fmtHours(j.hours)}${isNA(j.hours)?'':' h'} • ${esc(j.tech||'Responsable non précisé')}</p><p>${esc(j.desc)}</p><div class="actions"><button class="danger" onclick="deleteJob('${j.id}')">Supprimer</button></div>`;box.appendChild(d)});if(!box.children.length)box.innerHTML='<div class="card muted">Aucune intervention enregistrée.</div>'}
 function deleteJob(id){if(!confirm('Supprimer cette intervention ?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);persist().then(renderAll)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -615,7 +626,7 @@ async function showSensitive(){
  const p=document.getElementById('sensitivePass').value; const msg=document.getElementById('sensitiveMsg');
  if(!p){msg.textContent='Tape ton mot de passe.';return;}
  try{ const raw=JSON.parse(localStorage.getItem(STORE)); const k=await derive(p, unb64(raw.salt)); await decryptData(raw, k);
-  document.getElementById('sensitiveZone').classList.remove('hidden'); document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';
+  document.getElementById('sensitiveZone').classList.remove('hidden'); try{ const si=$('shipNameInput'); if(si) si.value=db.shipName||''; const sm=$('shipNameMsg'); if(sm) sm.textContent=''; }catch(e){} document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';
  }catch(e){ msg.textContent='Mot de passe incorrect.'; }
 }
 function hideSensitive(){ var z=document.getElementById('sensitiveZone'); var g=document.getElementById('sensitiveGate'); if(z) z.classList.add('hidden'); if(g) g.classList.remove('hidden'); var p=document.getElementById('sensitivePass'); if(p) p.value=''; var m=document.getElementById('sensitiveMsg'); if(m) m.textContent=''; }
