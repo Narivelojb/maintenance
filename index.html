@@ -111,12 +111,12 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <div>
   <label>Equipement *</label>
   <input id="eqName" list="equipmentChoices"
-         placeholder="Choisir ou saisir un équipement" required>
+         placeholder="Choisir ou saisir un équipement" required oninput="refreshTypeChoices()" onchange="refreshTypeChoices()">
   <datalist id="equipmentChoices"></datalist>
 </div>
-   <div><label>Pièces</label><input id="eqType" list="typeChoices" placeholder="Choisir ou saisir une pièce" value=""><datalist id="typeChoices"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
-   <div><label>Référence / numéro</label><input id="eqRef" placeholder="Ex. MTR-001"></div>
-   <div><label>Emplacement</label><input id="eqPlace" placeholder="Ex. Salle des machines"></div>
+   <div><label>Pièces/Maintenance</label><input id="eqType" list="typeChoices" placeholder="Choisir parmi les pièces de cet équipement ou saisir une nouvelle" value=""><datalist id="typeChoices"></datalist></div>
+   <div><label>Référence / numéro</label><input id="eqRef" list="refChoices" placeholder="Choisir une référence déjà utilisée ou saisir une nouvelle"><datalist id="refChoices"></datalist></div>
+   <div><label>Emplacement</label><input id="eqPlace" list="placeChoices" placeholder="Choisir un emplacement déjà utilisé ou saisir un nouveau"><datalist id="placeChoices"></datalist></div>
    <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
    <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
    <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
@@ -141,7 +141,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
     <option value="">-- Choisir un équipement --</option>
   </select>
 </div>
-   <div><label>Pièces</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
+   <div><label>Pièces/Maintenance</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
    <div><label>Date *</label><input id="jobDate" type="date"></div>
    <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
    <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
@@ -281,32 +281,39 @@ function renderEquipment(){
    const rows=group.items.map(e=>{
      const st=status(e);
      return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-       <div class="row between"><strong>${esc(e.ref||'Équipement sans référence')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
-       <p class="small muted">${esc(e.type||'Type non précisé')} • ${esc(e.place||'Emplacement non précisé')}</p>
+       <div class="row between"><strong>${esc(e.type||'Type non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
+       <p class="small"><strong style="color:var(--text);font-weight:800">${esc(e.ref||'Sans référence')}</strong> <span class="muted">• ${esc(e.place||'Emplacement non précisé')}</span></p>
        <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
        <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
        ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
        <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
      </div>`;
    }).join('');
-   card.innerHTML=`<div class="row between"><strong>${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
+   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
    list.appendChild(card);
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
 }
-function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='';$('eqInterval').value='500';$('eqWarning').value='50'}
+function openEquipmentForm(){ toggleEquipmentForm(true); try{fillEquipmentChoices();}catch(e){}$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='';$('eqInterval').value='500';$('eqWarning').value='50'}
 function closeEquipmentForm(){toggleEquipmentForm(false)}
+function fillDatalistUnique(id, values){
+  const list=$(id); if(!list) return; list.innerHTML='';
+  [...new Set(values.map(v=>(v||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}))
+    .forEach(v=>{ const o=document.createElement('option'); o.value=v; list.appendChild(o); });
+}
 function fillEquipmentChoices(){
-  const list=$('equipmentChoices');
-  if(!list)return;
-
-  list.innerHTML='';
-
-  db.equipment.forEach(e=>{
-    const option=document.createElement('option');
-    option.value=e.name;
-    list.appendChild(option);
-  });
+  fillDatalistUnique('equipmentChoices', db.equipment.map(e=>e.name));
+  fillDatalistUnique('refChoices', db.equipment.map(e=>e.ref));
+  fillDatalistUnique('placeChoices', db.equipment.map(e=>e.place));
+  refreshTypeChoices();
+}
+function refreshTypeChoices(){
+  // Pièces/Maintenance : UNIQUEMENT les pièces déjà existantes pour l'équipement choisi.
+  // Pas de liste par défaut. Si aucun équipement choisi -> liste vide.
+  const name=($('eqName')?.value||'').trim();
+  if(!name){ fillDatalistUnique('typeChoices', []); return; }
+  fillDatalistUnique('typeChoices', db.equipment.filter(e=>(e.name||'').trim()===name).map(e=>e.type));
 }
 function saveEquipment(){
   // let et pas const : en N/A on doit réassigner hours/interval/last/warning en "N/A" (const faisait planter : Assignment to constant variable)
@@ -337,7 +344,7 @@ function saveEquipment(){
   const e={
     id:id||uid(),
     name,
-    type:$('eqType').value,
+    type:$('eqType').value.trim(),
     ref:$('eqRef').value.trim(),
     place:$('eqPlace').value.trim(),
     hours,
@@ -359,7 +366,7 @@ function saveEquipment(){
   // 2) Sauvegarde en arrière-plan : un échec cloud ne doit plus annuler l'affichage
   persist().catch(e=>alert('Équipement affiché, mais sauvegarde locale en échec : '+(e.message||e)));
 }
-function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);if($('eqHeight'))$('eqHeight').value=hoursVal(e.height);if($('eqHeightThreshold'))$('eqHeightThreshold').value=hoursVal(e.heightThreshold);$('eqNotes').value=e.notes;window.scrollTo({top:0,behavior:'smooth'})}
+function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);if($('eqHeight'))$('eqHeight').value=hoursVal(e.height);if($('eqHeightThreshold'))$('eqHeightThreshold').value=hoursVal(e.heightThreshold);$('eqNotes').value=e.notes;try{refreshTypeChoices();}catch(err){}window.scrollTo({top:0,behavior:'smooth'})}
 function addHours(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.hours)){alert('Cet équipement est en N/A : pas de compteur à actualiser.');return}const v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=parseHours(v);if(n===null||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
 function addHeight(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.height)){alert('Cet équipement est en N/A pour la hauteur : modifie-le avec Modifier pour mettre une hauteur.');return}const v=prompt('Nouvelle hauteur actuelle (m, de haut en bas) :',e.height);if(v===null)return;const n=parseHours(v);if(n===null||n<0){alert('Saisissez une hauteur positive ou N/A.');return}e.height=n;try{renderAll()}catch(err){}persist().catch(()=>{});if(!isNA(e.heightThreshold)&&n<=e.heightThreshold)alert('Alerte hauteur : '+e.name+' est à '+n+' m, seuil : '+e.heightThreshold+' m.');}
 function deleteEquipment(id){if(!confirm('Supprimer cet équipement et son historique associé ?'))return;db.equipment=db.equipment.filter(e=>e.id!==id);db.jobs=db.jobs.filter(j=>j.equipmentId!==id);persist().then(renderAll)}
