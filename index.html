@@ -114,7 +114,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
          placeholder="Choisir ou saisir un équipement" required>
   <datalist id="equipmentChoices"></datalist>
 </div>
-   <div><label>Pièces</label><input id="eqType" list="typeChoices" placeholder="Ex. Moteur électrique, pompe..." value="Moteur électrique"><datalist id="typeChoices"><option value="Moteur électrique"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
+   <div><label>Pièces/Maintenance</label><input id="eqType" list="typeChoices" placeholder="Ex. Moteur électrique, pompe..." value="Moteur électrique"><datalist id="typeChoices"><option value="Moteur électrique"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
    <div><label>Référence / numéro</label><input id="eqRef" placeholder="Ex. MTR-001"></div>
    <div><label>Emplacement</label><input id="eqPlace" placeholder="Ex. Salle des machines"></div>
    <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
@@ -141,7 +141,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
     <option value="">-- Choisir un équipement --</option>
   </select>
 </div>
-   <div><label>Pièces</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
+   <div><label>Pièces/Maintenance</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
    <div><label>Date *</label><input id="jobDate" type="date"></div>
    <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
    <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
@@ -281,8 +281,8 @@ function renderEquipment(){
    const rows=group.items.map(e=>{
      const st=status(e);
      return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-       <div class="row between"><strong>${esc(e.ref||'Équipement sans référence')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
-       <p class="small muted">${esc(e.type||'Type non précisé')} • ${esc(e.place||'Emplacement non précisé')}</p>
+       <div class="row between"><strong>Pièces/Maintenance : ${esc(e.type||'Non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
+       <p class="small muted">Référence / numéro : ${esc(e.ref||'Sans référence')} • ${esc(e.place||'Emplacement non précisé')}</p>
        <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
        <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
        ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
