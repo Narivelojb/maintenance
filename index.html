@@ -95,8 +95,8 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
  <h2>Vue générale</h2>
  <div class="grid">
   <div class="card" style="cursor:pointer" title="Voir les équipements existés" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les équipements à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les équipements en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les pièces à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les pièces en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">Cliquer pour voir →</div></div>
   <div class="card" style="cursor:pointer" title="Voir les interventions existantes" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">Cliquer pour voir →</div></div>
  </div>
  <h2>Alertes de maintenance</h2><div id="alerts"></div>
@@ -277,7 +277,7 @@ function toggleBackup(){ const c=$('backupContent'); if(!c) return; c.classList.
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
 function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
-function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));$('statTotal').textContent=db.equipment.length;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</p><strong>${s.heightLow?'Hauteur : '+fmtHours(e.height)+' m (seuil : '+fmtHours(e.heightThreshold)+' m)':(s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes')}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
+function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));const eqNames=new Set(ss.map(x=>(x.e.name||'').trim().toLowerCase()).filter(Boolean));$('statTotal').textContent=eqNames.size;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}ss.sort((a,b)=>a.s.remain-b.s.remain).forEach(({e,s})=>{if(s.cls!=='ok'){const d=document.createElement('div');d.className='item';d.innerHTML=`<div class="row between"><strong>${esc(e.name)}</strong><span class="pill ${s.cls}">${s.label}</span></div><p class="small muted">${esc(e.type)} • Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</p><strong>${s.heightLow?'Hauteur : '+fmtHours(e.height)+' m (seuil : '+fmtHours(e.heightThreshold)+' m)':(s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes')}</strong>`;alerts.appendChild(d)}});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
 function renderEquipment(){
  const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');
  if(!list)return;
@@ -291,7 +291,7 @@ function renderEquipment(){
  if(dashboardEqFilter==='soon'||dashboardEqFilter==='late'){
    const banner=document.createElement('div');
    banner.className='notice';
-   banner.innerHTML='Affichage : <b>'+(dashboardEqFilter==='soon'?'À surveiller seulement':'En retard seulement')+'</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
+   banner.innerHTML='Affichage : <b>'+(dashboardEqFilter==='soon'?'Pièces à surveiller seulement':'Pièces en retard seulement')+'</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
    list.appendChild(banner);
  }
  const groups=new Map();
@@ -316,7 +316,7 @@ function renderEquipment(){
        <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
      </div>`;
    }).join('');
-   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
+   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} pièce${group.items.length>1?'s':''}</span></div>${rows}`;
    list.appendChild(card);
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
