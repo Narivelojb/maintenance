@@ -94,10 +94,10 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 <section id="dashboard">
  <h2>Vue générale</h2>
  <div class="grid">
-  <div class="card" style="cursor:pointer" title="Voir les équipements existés" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les pièces à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les pièces en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir les interventions existantes" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir les équipements existés" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">équipements</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les pièces à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les pièces en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir les interventions existantes" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">interventions</div><div class="small muted">Cliquer pour voir →</div></div>
  </div>
  <h2>Alertes de maintenance</h2><div id="alerts"></div>
  <div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div>
@@ -291,7 +291,7 @@ function renderEquipment(){
  if(dashboardEqFilter==='soon'||dashboardEqFilter==='late'){
    const banner=document.createElement('div');
    banner.className='notice';
-   banner.innerHTML='Affichage : <b>'+(dashboardEqFilter==='soon'?'Pièces à surveiller seulement':'Pièces en retard seulement')+'</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
+   banner.innerHTML='Affichage : <b>'+filtered.length+' pièce'+(filtered.length>1?'s':'')+' '+(dashboardEqFilter==='soon'?'à surveiller':'en retard')+' seulement</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
    list.appendChild(banner);
  }
  const groups=new Map();
