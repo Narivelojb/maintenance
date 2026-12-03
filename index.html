@@ -111,7 +111,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
    <div>
   <label>Equipement *</label>
   <input id="eqName" list="equipmentChoices"
-         placeholder="Choisir ou saisir un équipement" required oninput="hideEqTypeDropdown()" onchange="hideEqTypeDropdown()">
+         placeholder="Choisir ou saisir un équipement" required>
   <datalist id="equipmentChoices"></datalist>
 </div>
    <div style="position:relative"><label>Pièces/Maintenance</label><div style="display:flex;gap:6px"><input id="eqType" placeholder="Choisir dans la liste ou saisir une nouvelle pièce" value="Moteur électrique" autocomplete="off" onclick="showEqTypeDropdown()" onfocus="showEqTypeDropdown()" oninput="showEqTypeDropdown()"><button type="button" class="secondary" style="min-width:42px" onclick="showEqTypeDropdown(true)">▼</button></div><div id="eqTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:20;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
@@ -289,7 +289,7 @@ function renderEquipment(){
        <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
      </div>`;
    }).join('');
-   card.innerHTML=`<div class="row between"><strong>${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
+   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
    list.appendChild(card);
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
@@ -302,7 +302,6 @@ function eqTypeListForCurrentEquipment(){
   const pool = name ? db.equipment.filter(e=>(e.name||'').trim()===name) : db.equipment;
   const seen=new Set(), out=[];
   pool.forEach(e=>{const v=(e.type||'').trim(); if(v && !seen.has(v.toLowerCase())){seen.add(v.toLowerCase()); out.push(v);}});
-  // Valeurs par défaut si aucune pièce encore enregistrée pour cet équipement
   if(!out.length) out.push('Moteur électrique','Pompe','Compresseur frigorifique','Groupe électrogène','Ventilateur','Machine / appareil divers');
   return out.sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));
 }
