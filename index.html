@@ -67,6 +67,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 :root[data-theme="dark"] .lockbox input{background:#14212b;color:var(--text);border-color:#435564}
 
 header{position:-webkit-sticky;position:sticky;top:0;z-index:100}
+nav{position:-webkit-sticky;position:sticky;top:0;z-index:99;background:var(--bg)}
 </style>
 </head>
 <body>
@@ -297,6 +298,11 @@ function updateHeaderClock(){
   try{ tEl.textContent=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }catch(e){ tEl.textContent=now.toLocaleTimeString(); }
 }
 updateHeaderClock(); setInterval(updateHeaderClock,1000);
+function fixNavOffset(){ try{ const h=document.querySelector('header'), n=document.querySelector('nav'); if(h&&n) n.style.top=h.offsetHeight+'px'; }catch(e){} }
+window.addEventListener('resize', fixNavOffset);
+window.addEventListener('orientationchange', fixNavOffset);
+fixNavOffset(); setTimeout(fixNavOffset, 300); setTimeout(fixNavOffset, 1000);
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fixNavOffset); }catch(e){}
 
 function updateShipNameDisplay(){ const el=$('shipNameDisplay'); if(!el) return; let v=(db.shipName||'').trim(); if(!v){ try{ v=(localStorage.getItem(SHIP_STORE)||'').trim(); if(v) db.shipName=v; }catch(e){} } el.textContent=v||'Navire / Société'; el.style.opacity=v?'1':'.85'; el.style.fontStyle=v?'normal':'italic'; }
 async function saveShipName(){ const v=($('shipNameInput')?.value||'').trim(); db.shipName=v; try{ if(v) localStorage.setItem(SHIP_STORE,v); else localStorage.removeItem(SHIP_STORE); }catch(e){} updateShipNameDisplay(); try{ await persist(); }catch(e){} updateShipNameDisplay(); const m=$('shipNameMsg'); if(m) m.textContent = v ? 'Nom enregistré : '+v : 'Nom effacé.'; }
