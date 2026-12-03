@@ -154,7 +154,8 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
  <h2>Historique</h2><div id="jobList"></div>
 </section>
 <section id="backup" class="hidden">
- <h2>Sauvegarde et sécurité</h2>
+ <div class="row between" style="cursor:pointer" onclick="toggleBackup()"><h2 style="margin:0">Sauvegarde et sécurité</h2><span id="backupArrow" style="font-size:20px">▶</span></div>
+ <div id="backupContent" class="hidden">
  <div class="notice warning">Important : les données sont stockées sur cet appareil et dans ce navigateur. Exportez régulièrement une sauvegarde et conservez-la ailleurs. La désinstallation ou l'effacement des données du navigateur peut supprimer les données locales.</div>
  <div class="card">
   <h3>Exporter une sauvegarde</h3><p class="muted small">Fichier JSON contenant vos données chiffrées. Gardez votre mot de passe pour pouvoir le restaurer.</p>
@@ -210,6 +211,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 <p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
 <button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
 <p class="small muted">Il faudra confirmer 2 fois.</p>
+</div>
 </div>
 </div>
 </section>
@@ -271,6 +273,7 @@ function clearEqFilter(){
   const f=$('filterEq'); if(f) f.value='';
   try{renderEquipment();}catch(e){}
 }
+function toggleBackup(){ const c=$('backupContent'); if(!c) return; c.classList.toggle('hidden'); const a=$('backupArrow'); if(a) a.textContent = c.classList.contains('hidden') ? '▶' : '▼'; }
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
 function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
