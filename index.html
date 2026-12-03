@@ -140,7 +140,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
     <option value="">-- Choisir un équipement --</option>
   </select>
 </div>
-   <div><label>Pièces/Maintenance</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
+   <div style="position:relative"><label>Pièces/Maintenance</label><input type="hidden" id="jobEquipmentId"><div style="display:flex;gap:6px"><input id="jobEquipmentType" placeholder="Choisir d'abord un équipement" autocomplete="off" onclick="showJobTypeDropdown(false,false)" onfocus="showJobTypeDropdown(false,false)" oninput="showJobTypeDropdown(false,true);syncJobEquipmentId()"><button type="button" class="secondary" style="min-width:42px" onclick="showJobTypeDropdown(true,false)">▼</button></div><div id="jobEquipmentTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
    <div><label>Date *</label><input id="jobDate" type="date"></div>
    <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
    <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
@@ -349,7 +349,6 @@ function showFieldDropdown(field, forceOpen, filterByTyped){
 }
 function chooseFieldValue(field, v){
   $(field).value=v; hideFieldDropdowns();
-  // Cascade : changer un niveau efface ceux d'après
   if(field==='eqName'){ $('eqType').value=''; $('eqRef').value=''; $('eqPlace').value=''; }
   if(field==='eqType'){ $('eqRef').value=''; $('eqPlace').value=''; }
   if(field==='eqRef'){ $('eqPlace').value=''; }
@@ -427,23 +426,50 @@ function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;
 function addHours(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.hours)){alert('Cet équipement est en N/A : pas de compteur à actualiser.');return}const v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=parseHours(v);if(n===null||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
 function addHeight(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.height)){alert('Cet équipement est en N/A pour la hauteur : modifie-le avec Modifier pour mettre une hauteur.');return}const v=prompt('Nouvelle hauteur actuelle (m, de haut en bas) :',e.height);if(v===null)return;const n=parseHours(v);if(n===null||n<0){alert('Saisissez une hauteur positive ou N/A.');return}e.height=n;try{renderAll()}catch(err){}persist().catch(()=>{});if(!isNA(e.heightThreshold)&&n<=e.heightThreshold)alert('Alerte hauteur : '+e.name+' est à '+n+' m, seuil : '+e.heightThreshold+' m.');}
 function deleteEquipment(id){if(!confirm('Supprimer cet équipement et son historique associé ?'))return;db.equipment=db.equipment.filter(e=>e.id!==id);db.jobs=db.jobs.filter(j=>j.equipmentId!==id);persist().then(renderAll)}
+function jobTypeItems(){
+  const name=($('jobEquipment')?.value||'').trim();
+  if(!name) return [];
+  return uniqList(db.equipment.filter(e=>(e.name||'').trim()===name).map(e=>e.type));
+}
+function syncJobEquipmentId(){
+  const name=($('jobEquipment')?.value||'').trim(), type=($('jobEquipmentType')?.value||'').trim();
+  const byName=db.equipment.filter(e=>(e.name||'').trim()===name);
+  const exact=byName.find(e=>(e.type||'').trim()===type);
+  $('jobEquipmentId').value = exact ? exact.id : (byName[0]?.id || '');
+}
+function showJobTypeDropdown(forceOpen, filterByTyped){
+  const dd=$('jobEquipmentTypeDropdown'); if(!dd) return;
+  const name=($('jobEquipment')?.value||'').trim();
+  if(!name){
+    dd.innerHTML='<div style="padding:10px" class="small muted">Choisir d\'abord un équipement.</div>';
+    dd.classList.remove('hidden'); return;
+  }
+  const items=jobTypeItems();
+  const typed=($('jobEquipmentType').value||'').trim().toLowerCase();
+  const shown = (filterByTyped && typed) ? items.filter(v=>v.toLowerCase().includes(typed)) : items;
+  if(!shown.length){
+    dd.innerHTML='<div style="padding:10px" class="small muted">Aucune pièce existante pour cet équipement — tapez une nouvelle pièce, elle sera enregistrée dans l\'intervention.</div>';
+  } else {
+    dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseJobType(this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')
+      + '<div onclick="hideJobTypeDropdown();$(\'jobEquipmentType\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle pièce…</div>';
+  }
+  dd.classList.remove('hidden');
+  if(forceOpen) $('jobEquipmentType').focus();
+}
+function chooseJobType(v){ $('jobEquipmentType').value=v; hideJobTypeDropdown(); syncJobEquipmentId(); }
+function hideJobTypeDropdown(){ const d=$('jobEquipmentTypeDropdown'); if(d) d.classList.add('hidden'); }
+document.addEventListener('click', function(ev){
+  const dd=$('jobEquipmentTypeDropdown');
+  if(dd && !dd.classList.contains('hidden') && !ev.target.closest('#jobEquipmentType') && !ev.target.closest('#jobEquipmentTypeDropdown') && !ev.target.closest('button')) hideJobTypeDropdown();
+});
 function updateJobEquipmentType(){
- const selectedName=$('jobEquipment').value;
- const sel=$('jobEquipmentType');
- const previousId=sel.value;
- sel.innerHTML='<option value="">-- Choisir le type d’équipement --</option>';
- const matching=db.equipment
-   .filter(e=>(e.name||'').trim()===selectedName)
-   .sort((a,b)=>(a.type||'').localeCompare(b.type||'','fr',{sensitivity:'base'}));
- matching.forEach(e=>{
-   const option=document.createElement('option');
-   option.value=e.id;
-   option.textContent=e.type||'Type non précisé';
-   sel.appendChild(option);
- });
- if(matching.some(e=>e.id===previousId)) sel.value=previousId;
- else if(matching.length===1) sel.value=matching[0].id;
- sel.disabled=!selectedName||matching.length===0;
+  const sel=$('jobEquipmentType');
+  const name=($('jobEquipment')?.value||'').trim();
+  if(!name){ sel.value=''; $('jobEquipmentId').value=''; }
+  else if(sel.value && !jobTypeItems().some(v=>v.toLowerCase()===sel.value.trim().toLowerCase())){ sel.value=''; $('jobEquipmentId').value=''; }
+  sel.disabled=!name;
+  sel.placeholder = name ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : 'Choisir d\'abord un équipement';
+  syncJobEquipmentId();
 }
 function fillJobSelect(){
   const s=$('jobEquipment');
@@ -475,8 +501,8 @@ function fillJobSelect(){
     $('jobTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
   }
 }
-function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));toggleJobForm(true);$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=id;$('jobHours').value=isNA(e.hours)?'N/A':e.hours}
-function saveJob(){const id=$('jobEquipmentType').value,e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
+function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));toggleJobForm(true);$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=e.type||'';$('jobEquipmentId').value=id;$('jobHours').value=isNA(e.hours)?'N/A':e.hours}
+function saveJob(){syncJobEquipmentId();const typedType=($('jobEquipmentType').value||'').trim();const eqName=($('jobEquipment').value||'').trim();const id=$('jobEquipmentId').value||(db.equipment.find(x=>(x.name||'').trim()===eqName&&(x.type||'').trim()===typedType)?.id||db.equipment.find(x=>(x.name||'').trim()===eqName)?.id||'');const e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim();if(!e||!date||!time||!desc||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:typedType||e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:$('jobTech').value.trim()};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
 function renderJobs(){const box=$('jobList');if(!box)return;box.innerHTML='';db.jobs.forEach(j=>{const d=document.createElement('div');d.className='item';const linkedEquipment=db.equipment.find(e=>e.id===j.equipmentId);let equipmentType=j.equipmentType||linkedEquipment?.type||'';if(linkedEquipment&&(equipmentType===linkedEquipment.id))equipmentType=linkedEquipment.type||'';d.innerHTML=`<div class="row between"><strong>${esc(j.equipmentName)}${equipmentType?' • '+esc(equipmentType):''}</strong><span class="small muted">${esc(j.date)}${j.time?' • '+esc(j.time):''}</span></div><p class="small">${esc(j.type)} • ${fmtHours(j.hours)}${isNA(j.hours)?'':' h'} • ${esc(j.tech||'Responsable non précisé')}</p><p>${esc(j.desc)}</p><div class="actions"><button class="danger" onclick="deleteJob('${j.id}')">Supprimer</button></div>`;box.appendChild(d)});if(!box.children.length)box.innerHTML='<div class="card muted">Aucune intervention enregistrée.</div>'}
 function deleteJob(id){if(!confirm('Supprimer cette intervention ?'))return;db.jobs=db.jobs.filter(j=>j.id!==id);persist().then(renderAll)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
