@@ -136,7 +136,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <div class="formgrid">
    <div>
   <label>Equipement *</label>
-  <select id="jobEquipment" required onchange="updateJobEquipmentType()">
+  <select id="jobEquipment" required onchange="updateJobEquipmentType(true)">
     <option value="">-- Choisir un équipement --</option>
   </select>
 </div>
@@ -477,6 +477,11 @@ function syncJobEquipmentId(){
   const byName=db.equipment.filter(e=>(e.name||'').trim()===name);
   const exact=byName.find(e=>(e.type||'').trim()===type);
   $('jobEquipmentId').value = exact ? exact.id : (byName[0]?.id || '');
+  return exact || null;
+}
+function fillJobHoursFromPiece(piece){
+  if(!piece) return;
+  $('jobHours').value = isNA(piece.hours) ? 'N/A' : piece.hours;
 }
 function showJobTypeDropdown(forceOpen, filterByTyped){
   const dd=$('jobEquipmentTypeDropdown'); if(!dd) return;
@@ -497,20 +502,26 @@ function showJobTypeDropdown(forceOpen, filterByTyped){
   dd.classList.remove('hidden');
   if(forceOpen) $('jobEquipmentType').focus();
 }
-function chooseJobType(v){ $('jobEquipmentType').value=v; hideJobTypeDropdown(); syncJobEquipmentId(); }
+function chooseJobType(v){ $('jobEquipmentType').value=v; hideJobTypeDropdown(); const exact=syncJobEquipmentId(); fillJobHoursFromPiece(exact); }
 function hideJobTypeDropdown(){ const d=$('jobEquipmentTypeDropdown'); if(d) d.classList.add('hidden'); }
 document.addEventListener('click', function(ev){
   const dd=$('jobEquipmentTypeDropdown');
   if(dd && !dd.classList.contains('hidden') && !ev.target.closest('#jobEquipmentType') && !ev.target.closest('#jobEquipmentTypeDropdown') && !ev.target.closest('button')) hideJobTypeDropdown();
 });
-function updateJobEquipmentType(){
+function updateJobEquipmentType(autoFillHours){
   const sel=$('jobEquipmentType');
   const name=($('jobEquipment')?.value||'').trim();
-  if(!name){ sel.value=''; $('jobEquipmentId').value=''; }
+  const byName=db.equipment.filter(e=>(e.name||'').trim()===name);
+  if(!name){ sel.value=''; $('jobEquipmentId').value=''; if(autoFillHours) $('jobHours').value=''; }
   else if(sel.value && !jobTypeItems().some(v=>v.toLowerCase()===sel.value.trim().toLowerCase())){ sel.value=''; $('jobEquipmentId').value=''; }
   sel.disabled=!name;
   sel.placeholder = name ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : 'Choisir d\'abord un équipement';
-  syncJobEquipmentId();
+  const exact=syncJobEquipmentId();
+  if(autoFillHours){
+    if(exact) fillJobHoursFromPiece(exact);
+    else if(byName.length===1) fillJobHoursFromPiece(byName[0]);
+    else if(!sel.value) $('jobHours').value='';
+  }
 }
 function fillJobSelect(){
   const s=$('jobEquipment');
