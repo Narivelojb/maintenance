@@ -35,7 +35,7 @@ textarea{min-height:76px;resize:vertical}.formgrid{display:grid;grid-template-co
 .lockbox{width:min(420px,100%);background:white;border-radius:18px;padding:24px}.lockbox h2{margin-top:0}
 footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25px 10px}
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.wrap{padding:12px}.stat{font-size:24px}}
-#shipNameHeader{order:3;width:100%;flex:none}
+@media(max-width:760px){header>div:first-child{order:1}header>div.row{order:2}#shipNameHeader{order:3;width:100%;flex:none}}
 @media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:12px}}
 /* Mode sombre */
 :root[data-theme="dark"]{
@@ -84,7 +84,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <p id="lockMsg" class="small" style="color:#bd3030"></p>
  </div>
 </div>
-<header><div style="flex:1"><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div id="shipNameHeader" style="text-align:center;flex:1"><div id="shipNameDisplay" style="display:inline-block;font-size:20px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 16px">Navire / Société</div></div><div class="row" style="flex:1;justify-content:flex-end"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div></header>
+<header><div style="flex:1;order:1"><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div id="shipNameHeader" style="text-align:center;flex:1;order:2"><div id="shipNameDisplay" style="display:inline-block;font-size:20px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 16px">Navire / Société</div></div><div class="row" style="flex:1;justify-content:flex-end;order:3"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div></header>
 <div class="wrap">
 <nav>
  <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button>
