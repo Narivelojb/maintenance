@@ -87,17 +87,17 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 <div class="wrap">
 <nav>
  <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button>
- <button data-tab="equipment" onclick="showTab('equipment',this)">Équipements</button>
+ <button data-tab="equipment" onclick="clearEqFilter();showTab('equipment',this)">Équipements</button>
  <button data-tab="interventions" onclick="showTab('interventions',this)">Interventions</button>
  <button data-tab="backup" onclick="showTab('backup',this)">Sauvegarde</button>
 </nav>
 <section id="dashboard">
  <h2>Vue générale</h2>
  <div class="grid">
-  <div class="card"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div></div>
-  <div class="card"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div></div>
-  <div class="card"><div class="muted">En retard</div><div class="stat" id="statLate">0</div></div>
-  <div class="card"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div></div>
+  <div class="card" style="cursor:pointer" title="Voir les équipements existés" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les équipements à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir seulement les équipements en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">Cliquer pour voir →</div></div>
+  <div class="card" style="cursor:pointer" title="Voir les interventions existantes" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">Cliquer pour voir →</div></div>
  </div>
  <h2>Alertes de maintenance</h2><div id="alerts"></div>
  <div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div>
@@ -257,6 +257,20 @@ async function unlock(){const p=$('pass').value;try{const raw=JSON.parse(localSt
 function msg(t){$('lockMsg').textContent=t}
 function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); startAutoSync(); cloudSync().catch(function(){}); } else { startAutoSync(); } }
 function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
+
+let dashboardEqFilter='all';
+function goDashboard(target, filter){
+  dashboardEqFilter = filter || 'all';
+  const btn=document.querySelector('nav button[data-tab="'+target+'"]');
+  if(btn) showTab(target, btn);
+  if(target==='equipment'){ try{renderEquipment();}catch(e){} }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function clearEqFilter(){
+  dashboardEqFilter='all';
+  const f=$('filterEq'); if(f) f.value='';
+  try{renderEquipment();}catch(e){}
+}
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
 function renderAll(){renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
@@ -265,7 +279,18 @@ function renderEquipment(){
  const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');
  if(!list)return;
  list.innerHTML='';
- const filtered=db.equipment.filter(e=>(e.name+' '+e.ref+' '+e.type+' '+e.place).toLowerCase().includes(q));
+ const filtered=db.equipment.filter(e=>{
+   if(!(e.name+' '+e.ref+' '+e.type+' '+e.place).toLowerCase().includes(q)) return false;
+   if(dashboardEqFilter==='soon') return status(e).cls==='soon';
+   if(dashboardEqFilter==='late') return status(e).cls==='late';
+   return true;
+ });
+ if(dashboardEqFilter==='soon'||dashboardEqFilter==='late'){
+   const banner=document.createElement('div');
+   banner.className='notice';
+   banner.innerHTML='Affichage : <b>'+(dashboardEqFilter==='soon'?'À surveiller seulement':'En retard seulement')+'</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
+   list.appendChild(banner);
+ }
  const groups=new Map();
  filtered.forEach(e=>{
    const name=(e.name||'').trim();
