@@ -108,14 +108,15 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
   <h3 id="formTitle">Nouvel équipement</h3>
   <input type="hidden" id="editId">
   <div class="formgrid">
-   <div style="position:relative">
+   <div>
   <label>Equipement *</label>
-  <div style="display:flex;gap:6px"><input id="eqName" placeholder="Choisir ou saisir un équipement" required autocomplete="off" onclick="showFieldDropdown('eqName')" onfocus="showFieldDropdown('eqName')" oninput="showFieldDropdown('eqName')"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqName',true)">▼</button></div>
-  <div id="eqNameDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div>
+  <input id="eqName" list="equipmentChoices"
+         placeholder="Choisir ou saisir un équipement" required>
+  <datalist id="equipmentChoices"></datalist>
 </div>
-   <div style="position:relative"><label>Pièces/Maintenance</label><div style="display:flex;gap:6px"><input id="eqType" placeholder="Choisir dans la liste ou saisir une nouvelle pièce" value="Moteur électrique" autocomplete="off" onclick="showFieldDropdown('eqType')" onfocus="showFieldDropdown('eqType')" oninput="showFieldDropdown('eqType')"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqType',true)">▼</button></div><div id="eqTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div style="position:relative"><label>Référence / numéro</label><div style="display:flex;gap:6px"><input id="eqRef" placeholder="Choisir une référence déjà utilisée ou saisir une nouvelle" autocomplete="off" onclick="showFieldDropdown('eqRef')" onfocus="showFieldDropdown('eqRef')" oninput="showFieldDropdown('eqRef')"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqRef',true)">▼</button></div><div id="eqRefDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div style="position:relative"><label>Emplacement</label><div style="display:flex;gap:6px"><input id="eqPlace" placeholder="Choisir un emplacement déjà utilisé ou saisir un nouveau" autocomplete="off" onclick="showFieldDropdown('eqPlace')" onfocus="showFieldDropdown('eqPlace')" oninput="showFieldDropdown('eqPlace')"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqPlace',true)">▼</button></div><div id="eqPlaceDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+   <div><label>Pièces</label><input id="eqType" list="typeChoices" placeholder="Choisir ou saisir une pièce" value=""><datalist id="typeChoices"><option value="Pompe"><option value="Compresseur frigorifique"><option value="Groupe électrogène"><option value="Ventilateur"><option value="Machine / appareil divers"></datalist></div>
+   <div><label>Référence / numéro</label><input id="eqRef" placeholder="Ex. MTR-001"></div>
+   <div><label>Emplacement</label><input id="eqPlace" placeholder="Ex. Salle des machines"></div>
    <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
    <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
    <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
@@ -140,7 +141,7 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
     <option value="">-- Choisir un équipement --</option>
   </select>
 </div>
-   <div><label>Pièces/Maintenance</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
+   <div><label>Pièces</label><select id="jobEquipmentType" disabled><option value="">-- Choisir d’abord un équipement --</option></select></div>
    <div><label>Date *</label><input id="jobDate" type="date"></div>
    <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
    <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
@@ -280,54 +281,21 @@ function renderEquipment(){
    const rows=group.items.map(e=>{
      const st=status(e);
      return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-       <div class="row between"><strong>${esc(e.type||'Type non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
-       <p class="small"><strong style="color:var(--text);font-weight:800">${esc(e.ref||'Sans référence')}</strong> <span class="muted">• ${esc(e.place||'Emplacement non précisé')}</span></p>
+       <div class="row between"><strong>${esc(e.ref||'Équipement sans référence')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
+       <p class="small muted">${esc(e.type||'Type non précisé')} • ${esc(e.place||'Emplacement non précisé')}</p>
        <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
        <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
        ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
        <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
      </div>`;
    }).join('');
-   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
+   card.innerHTML=`<div class="row between"><strong>${esc(group.name)}</strong><span class="pill">${group.items.length} équipement${group.items.length>1?'s':''}</span></div>${rows}`;
    list.appendChild(card);
  });
  if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
 }
-function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='Moteur électrique';$('eqInterval').value='500';$('eqWarning').value='50'}
+function openEquipmentForm(){ toggleEquipmentForm(true);$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='';$('eqInterval').value='500';$('eqWarning').value='50'}
 function closeEquipmentForm(){toggleEquipmentForm(false)}
-
-function uniqList(arr){const s=new Set(),o=[];arr.forEach(v=>{v=(v||'').trim();if(v&&!s.has(v.toLowerCase())){s.add(v.toLowerCase());o.push(v);}});return o.sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));}
-function fieldDropdownItems(field){
-  const name=($('eqName')?.value||'').trim(), type=($('eqType')?.value||'').trim();
-  const byName = name ? db.equipment.filter(e=>(e.name||'').trim()===name) : db.equipment;
-  if(field==='eqName') return uniqList(db.equipment.map(e=>e.name));
-  if(field==='eqType') return uniqList(byName.map(e=>e.type));
-  if(field==='eqRef'){ let pool=byName; if(type) pool=pool.filter(e=>(e.type||'').trim()===type); return uniqList(pool.map(e=>e.ref)); }
-  if(field==='eqPlace') return uniqList(byName.map(e=>e.place));
-  return [];
-}
-function showFieldDropdown(field, forceOpen){
-  hideFieldDropdowns(field);
-  const dd=$(field+'Dropdown'); if(!dd) return;
-  const typed=($(field).value||'').trim().toLowerCase();
-  let items=fieldDropdownItems(field);
-  if(field==='eqType' && !items.length) items=['Moteur électrique','Pompe','Compresseur frigorifique','Groupe électrogène','Ventilateur','Machine / appareil divers'];
-  const shown = typed ? items.filter(v=>v.toLowerCase().includes(typed)) : items;
-  if(!shown.length){
-    dd.innerHTML='<div style="padding:10px" class="small muted">Aucune saisie existante — tapez une nouvelle valeur, elle sera enregistrée.</div>';
-  } else {
-    dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseFieldValue(\''+field+'\', this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')
-      + '<div onclick="hideFieldDropdowns();$(\''+field+'\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle valeur…</div>';
-  }
-  dd.classList.remove('hidden');
-  if(forceOpen) $(field).focus();
-}
-function chooseFieldValue(field, v){ $(field).value=v; hideFieldDropdowns(); }
-function hideFieldDropdowns(except){ ['eqName','eqType','eqRef','eqPlace'].forEach(f=>{ if(f!==except){ const d=$(f+'Dropdown'); if(d) d.classList.add('hidden'); } }); }
-document.addEventListener('click', function(ev){
-  if(ev.target.closest('.dropdown-list') || ev.target.closest('#eqName') || ev.target.closest('#eqType') || ev.target.closest('#eqRef') || ev.target.closest('#eqPlace')) return;
-  hideFieldDropdowns();
-});
 function fillEquipmentChoices(){
   const list=$('equipmentChoices');
   if(!list)return;
@@ -369,7 +337,7 @@ function saveEquipment(){
   const e={
     id:id||uid(),
     name,
-    type:$('eqType').value.trim(),
+    type:$('eqType').value,
     ref:$('eqRef').value.trim(),
     place:$('eqPlace').value.trim(),
     hours,
