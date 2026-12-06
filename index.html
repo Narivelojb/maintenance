@@ -70,6 +70,9 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 header{position:-webkit-sticky;position:sticky;top:0;z-index:100}
 nav{position:-webkit-sticky;position:sticky;top:0;z-index:99;background:var(--bg)}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <div id="lock">
@@ -203,12 +206,10 @@ nav{position:-webkit-sticky;position:sticky;top:0;z-index:99;background:var(--bg
  <div class="card" style="margin-top:12px">
   <h3>☁️ Synchronisation entre appareils</h3>
   <p class="small muted">Connectez le même compte sur l'ordinateur et le téléphone pour partager les équipements et interventions. Les changements locaux restent disponibles hors ligne et seront envoyés lors du retour d'Internet.</p>
-  <div class="notice warning small">Pour activer le cloud, créez un projet Supabase et exécutez le script SQL fourni dans le ZIP. N'utilisez jamais une clé « service_role » ici : uniquement la clé publique « anon » ou « publishable ».</div>
-  <label>URL du projet Supabase</label><input id="sbUrl" placeholder="https://xxxxxxxx.supabase.co" inputmode="url">
-  <label>Clé publique Supabase (anon / publishable)</label><input id="sbKey" placeholder="eyJ... ou sb_publishable_..." autocomplete="off">
+  <div class="notice small">Même projet Firebase que Stock : <b>stock-8e896</b>. Collection séparée <b>maintenance</b> : Stock, PMS et Maintenance ne se mélangent pas. Protégé : seulement si tu es connecté.</div>
   <div class="formgrid">
    <div><label>Adresse e-mail du compte</label><input id="sbEmail" type="email" placeholder="vous@exemple.com"></div>
-   <div><label>Mot de passe du compte cloud</label><input id="sbPassword" type="password" placeholder="Mot de passe Supabase"></div>
+   <div><label>Mot de passe du compte cloud</label><input id="sbPassword" type="password" placeholder="Mot de passe Firebase"></div>
   </div>
   <div class="actions">
    <button onclick="cloudSignUp()">Créer le compte cloud</button>
@@ -599,45 +600,55 @@ window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPr
 async function installApp(){if(!installPrompt){alert('Pour installer : ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'}
 // Service worker désactivé volontairement : il gardait l'ancienne version en cache
 
-// Synchronisation cloud Supabase : une ligne JSONB par compte utilisateur.
-let cloudSession = null, cloudDirty = false, cloudTimer = null;
+// Synchronisation cloud Firebase.
+
+/* ===== Firebase — MÊME PROJET QUE STOCK (stock-8e896), collection séparée "maintenance" ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
+  authDomain: "stock-8e896.firebaseapp.com",
+  projectId: "stock-8e896",
+  storageBucket: "stock-8e896.firebasestorage.app",
+  messagingSenderId: "564178126888",
+  appId: "1:564178126888:web:da11aae770b83095074d1d"
+};
+let cloudSession=null, cloudDirty=false, cloudTimer=null, fbUnsub=null;
 const CLOUD_CFG='gm_supabase_config_v1', CLOUD_SESSION='gm_supabase_session_v1';
-function cloudConfig(){return JSON.parse(localStorage.getItem(CLOUD_CFG)||'{}')}
-function cloudMessage(t){const el=$('cloudStatus');if(el)el.textContent=t}
-function loadCloudFields(){const c=cloudConfig();if($('sbUrl'))$('sbUrl').value=c.url||'';if($('sbKey'))$('sbKey').value=c.key||'';const s=JSON.parse(localStorage.getItem(CLOUD_SESSION)||'null');cloudSession=s;if(s)cloudMessage('Connecté au cloud : '+(s.user?.email||'compte actif'));else cloudMessage('Cloud configuré, mais non connecté.')}
-function saveCloudConfig(){const url=$('sbUrl').value.trim().replace(/\/+$/,''),key=$('sbKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){throw Error('URL Supabase ou clé publique invalide.')}localStorage.setItem(CLOUD_CFG,JSON.stringify({url,key}));return {url,key}}
-async function cloudAuth(path,body){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.msg||j.message||j.error_description||'Erreur d’authentification');return j}
-async function cloudSignUp(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||password.length<8)throw Error('Saisissez un e-mail et un mot de passe cloud de 8 caractères minimum.');const j=await cloudAuth('signup',{email,password});if(j.access_token){cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudMessage('Compte créé et connecté. Synchronisation…');await cloudSync()}else cloudMessage('Compte créé. Vérifiez votre e-mail si la confirmation est demandée, puis connectez-vous.')}catch(e){cloudMessage(e.message)}}
-async function cloudLogin(){try{const email=$('sbEmail').value.trim(),password=$('sbPassword').value;if(!email||!password)throw Error('Saisissez votre e-mail et votre mot de passe cloud.');const j=await cloudAuth('token?grant_type=password',{email,password});cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j));cloudDirty=false;cloudMessage('Connecté. Récupération des données…');await cloudSync();if(cloudTimer)clearInterval(cloudTimer);cloudTimer=setInterval(()=>{if(navigator.onLine&&!cloudDirty&&cloudSession)cloudPull().catch(()=>{})},5000)}catch(e){cloudMessage(e.message)}}
-async function cloudAccess(){if(!cloudSession)throw Error('Connectez-vous au compte cloud.');if(cloudSession.expires_at&&Date.now()/1000>cloudSession.expires_at-60){const c=saveCloudConfig();const r=await fetch(c.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json','apikey':c.key},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});const j=await r.json();if(!r.ok)throw Error('Session cloud expirée. Reconnectez-vous.');cloudSession=j;localStorage.setItem(CLOUD_SESSION,JSON.stringify(j))}return cloudSession.access_token}
-
-async function cloudRequest(path,opts={}){
-  const c=saveCloudConfig();
-  const token=await cloudAccess();
-  const r=await fetch(c.url+'/rest/v1/'+path,{
-    ...opts,
-    headers:{
-      'apikey':c.key,
-      'Authorization':'Bearer '+token,
-      'Content-Type':'application/json',
-      'Prefer':'resolution=merge-duplicates,return=minimal',
-      ...(opts.headers||{})
-    }
+function firebaseReady(){ return true; }
+function fbInit(){ try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ cloudMessage('Config Firebase invalide : '+e.message); return false; } }
+function cloudMessage(m){ const el=$('cloudStatus'); if(el) el.textContent=m; }
+function loadCloudFields(){
+  if(!fbInit()) return;
+  firebase.auth().onAuthStateChanged(u=>{
+    if(u){ cloudSession={user:{id:u.uid,email:u.email}}; cloudMessage('Connecté Firebase : '+u.email+' • Synchro Maintenance active'); startFbListener(); cloudPull().catch(()=>{}); }
+    else { cloudSession=null; if(fbUnsub){fbUnsub();fbUnsub=null;} }
   });
-  if(!r.ok){
-    const t=await r.text();
-    throw Error(t||'Erreur de synchronisation');
-  }
-  const t=await r.text();
-  return t ? JSON.parse(t) : null;
 }
-
-async function cloudPush(){if(!cloudSession||!navigator.onLine)return;const payload={equipment:db.equipment,jobs:db.jobs,shipName:db.shipName||''};await cloudRequest('maintenance_data?on_conflict=user_id',{method:'POST',body:JSON.stringify({user_id:cloudSession.user.id,payload,updated_at:new Date().toISOString()})});cloudDirty=false;cloudMessage('Synchronisé avec le cloud à '+new Date().toLocaleTimeString())}
-async function cloudPull(){if(!cloudSession||!navigator.onLine)return;const rows=await cloudRequest('maintenance_data?select=payload,updated_at&user_id=eq.'+encodeURIComponent(cloudSession.user.id),{method:'GET',headers:{'Prefer':'return=representation'}});if(rows&&rows.length){const _remoteShip=(rows[0].payload?.shipName||'').trim(); const _keepShip=_remoteShip||(db.shipName||'').trim()||((()=>{try{return localStorage.getItem(SHIP_STORE)||''}catch(e){return ''}})()).trim(); db={equipment:Array.isArray(rows[0].payload?.equipment)?rows[0].payload.equipment:[],jobs:Array.isArray(rows[0].payload?.jobs)?rows[0].payload.jobs:[],shipName:_keepShip}; if(_keepShip && !_remoteShip) cloudDirty=true;const blob=await encryptData(db);localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob}));renderAll();cloudMessage('Données récupérées du cloud • '+new Date(rows[0].updated_at).toLocaleString())}else{await cloudPush();cloudMessage('Espace cloud initialisé avec les données de cet appareil.')}}
-async function cloudSync(){try{if(!navigator.onLine)throw Error('Pas de connexion Internet. Les données locales restent disponibles.');if(!cloudSession)throw Error('Connectez-vous au compte cloud.');if(cloudDirty)await cloudPush();else await cloudPull()}catch(e){cloudMessage(e.message)}}
-function cloudLogout(){cloudSession=null;cloudDirty=false;localStorage.removeItem(CLOUD_SESSION);if(cloudTimer)clearInterval(cloudTimer);cloudMessage('Déconnecté du cloud. Les données locales sont conservées.')}
-window.addEventListener('online',()=>{if(cloudSession){cloudPush().catch(e=>cloudMessage('Synchronisation en attente : '+e.message))}});
+function fbDoc(){ return firebase.firestore().collection('maintenance').doc(cloudSession.user.id); }
+function startFbListener(){
+  if(fbUnsub) fbUnsub();
+  fbUnsub = fbDoc().onSnapshot(async snap=>{
+    if(!snap.exists || cloudDirty) return;
+    try{
+      const payload=snap.data()?.payload||{}; const ship=(payload.shipName||'').trim();
+      db={equipment:Array.isArray(payload.equipment)?payload.equipment:[], jobs:Array.isArray(payload.jobs)?payload.jobs:[], shipName: ship||db.shipName||''};
+      const blob=await encryptData(db); localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob})); renderAll();
+      cloudMessage('Synchro Firebase Maintenance • '+new Date().toLocaleTimeString());
+    }catch(e){}
+  },()=>{});
+}
+async function cloudSignUp(){ try{ if(!fbInit()) throw Error('Firebase non disponible.'); const email=$('sbEmail').value.trim(), password=$('sbPassword').value; if(!email||password.length<6) throw Error('E-mail + mot de passe cloud de 6 caractères minimum.'); const cred=await firebase.auth().createUserWithEmailAndPassword(email,password); cloudSession={user:{id:cred.user.uid,email}}; cloudDirty=true; cloudMessage('Compte créé. Synchronisation…'); await cloudSync(); }catch(e){ cloudMessage(e.message); } }
+async function cloudLogin(){ try{ if(!fbInit()) throw Error('Firebase non disponible.'); const email=$('sbEmail').value.trim(), password=$('sbPassword').value; if(!email||!password) throw Error('Saisis ton e-mail et ton mot de passe cloud.'); const cred=await firebase.auth().signInWithEmailAndPassword(email,password); cloudSession={user:{id:cred.user.uid,email}}; cloudDirty=false; cloudMessage('Connecté. Récupération des données…'); await cloudSync(); }catch(e){ cloudMessage(e.message); } }
+async function cloudPush(){ if(!cloudSession||!navigator.onLine||!fbInit()) return; await fbDoc().set({payload:{equipment:db.equipment,jobs:db.jobs,shipName:db.shipName||''}, updated_at:new Date().toISOString()}, {merge:true}); cloudDirty=false; cloudMessage('Synchronisé Firebase Maintenance à '+new Date().toLocaleTimeString()); }
+async function cloudPull(){ if(!cloudSession||!navigator.onLine||!fbInit()) return; const snap=await fbDoc().get(); if(snap.exists){ const payload=snap.data()?.payload||{}; db={equipment:Array.isArray(payload.equipment)?payload.equipment:[], jobs:Array.isArray(payload.jobs)?payload.jobs:[], shipName:(payload.shipName||'').trim()||db.shipName||''}; const blob=await encryptData(db); localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob})); renderAll(); cloudMessage('Données Firebase Maintenance récupérées • '+new Date().toLocaleString()); } else { await cloudPush(); cloudMessage('Espace Firebase Maintenance initialisé avec les données de cet appareil.'); } }
+async function cloudSync(){ try{ if(!navigator.onLine) throw Error('Pas de connexion. Données locales disponibles.'); if(!cloudSession) throw Error('Connecte-toi au compte cloud.'); if(cloudDirty) await cloudPush(); else await cloudPull(); }catch(e){ cloudMessage(e.message); } }
+async function cloudLogout(){ try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){} cloudSession=null; cloudDirty=false; if(fbUnsub){fbUnsub();fbUnsub=null;} localStorage.removeItem(CLOUD_SESSION); if(cloudTimer) clearInterval(cloudTimer); cloudMessage('Déconnecté du cloud. Les données locales sont conservées.'); }
+function cloudAccess(){ return Promise.resolve(null); }
+function saveCloudConfig(){ return {}; }
+function cloudAuth(){ throw Error('Utilise Firebase Auth.'); }
+function cloudRequest(){ throw Error('Utilise Firebase Firestore.'); }
+window.addEventListener('online',()=>{ if(cloudSession){ cloudPush().catch(e=>cloudMessage('Synchronisation en attente : '+e.message)); } });
 window.addEventListener('offline',()=>cloudMessage('Hors ligne : les données sont enregistrées localement.'));
+if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
 
 loadCloudFields();
 initLock();
