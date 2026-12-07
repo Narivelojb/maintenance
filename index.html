@@ -38,23 +38,12 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formgrid{grid-template-columns:1fr}.wrap{padding:12px}.stat{font-size:24px}}
 @media(max-width:760px){header>div:first-child{order:1}#headerRight{order:2}#shipNameHeader{order:3;width:100%;flex:none}}
 @media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.card{padding:12px}}
-/* Mode sombre */
-:root[data-theme="dark"]{
- --navy:#0b1b2a;--blue:#247eae;--bg:#101820;--card:#1b2833;--text:#e6edf3;
- --muted:#a2b0bc;--line:#344553;--green:#55c889;--orange:#f0b65d;--red:#ff7777;
- color-scheme:dark;
-}
+:root[data-theme="dark"]{--navy:#0b1b2a;--blue:#247eae;--bg:#101820;--card:#1b2833;--text:#e6edf3;--muted:#a2b0bc;--line:#344553;--green:#55c889;--orange:#f0b65d;--red:#ff7777;color-scheme:dark}
 :root[data-theme="dark"] body{background:var(--bg);color:var(--text)}
-:root[data-theme="dark"] .card,
-:root[data-theme="dark"] .item{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:none}
-:root[data-theme="dark"] input,
-:root[data-theme="dark"] select,
-:root[data-theme="dark"] textarea{background:#14212b;color:var(--text);border-color:#435564}
-:root[data-theme="dark"] input::placeholder,
-:root[data-theme="dark"] textarea::placeholder{color:#8797a4}
-:root[data-theme="dark"] button.secondary,
-:root[data-theme="dark"] .btn.secondary,
-:root[data-theme="dark"] nav button{background:#293b49;color:#e6edf3}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .item{background:var(--card);border-color:var(--line);color:var(--text);box-shadow:none}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:#14212b;color:var(--text);border-color:#435564}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#8797a4}
+:root[data-theme="dark"] button.secondary,:root[data-theme="dark"] .btn.secondary,:root[data-theme="dark"] nav button{background:#293b49;color:#e6edf3}
 :root[data-theme="dark"] nav button.active{background:#247eae;color:white}
 :root[data-theme="dark"] .notice{background:#20394a;color:#c5e5f8}
 :root[data-theme="dark"] .notice.warning{background:#49391f;color:#ffdda0}
@@ -66,7 +55,6 @@ footer{text-align:center;color:#FF7A00;font-size:20px;font-weight:700;padding:25
 :root[data-theme="dark"] #lock{background:var(--navy)}
 :root[data-theme="dark"] .lockbox{background:var(--card);color:var(--text)}
 :root[data-theme="dark"] .lockbox input{background:#14212b;color:var(--text);border-color:#435564}
-
 header{position:-webkit-sticky;position:sticky;top:0;z-index:100}
 nav{position:-webkit-sticky;position:sticky;top:0;z-index:99;background:var(--bg)}
 </style>
@@ -75,182 +63,54 @@ nav{position:-webkit-sticky;position:sticky;top:0;z-index:99;background:var(--bg
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div id="lock">
- <div class="lockbox">
-  <h2>🔧 Gestion Maintenance</h2>
-  <p class="muted">Application locale — vos données restent sur cet appareil.</p>
-  <div id="firstSetup" class="hidden">
-   <label>Créer un mot de passe</label><input id="newPass" type="password" autocomplete="new-password" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter'){event.preventDefault();createPassword()}">
-   <label>Confirmer le mot de passe</label><input id="confirmPass" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();createPassword()}">
-   <button style="width:100%;margin-top:14px" onclick="createPassword()">Créer et ouvrir</button>
-  </div>
-  <div id="login">
-   <label>Mot de passe</label><input id="pass" type="password" autocomplete="current-password" placeholder="Votre mot de passe" onkeydown="if(event.key==='Enter'){event.preventDefault();unlock()}">
-   <button style="width:100%;margin-top:14px" onclick="unlock()">Déverrouiller</button>
-  </div>
-  <p id="lockMsg" class="small" style="color:#bd3030"></p>
- </div>
-</div>
+<div id="lock"><div class="lockbox"><h2>🔧 Gestion Maintenance</h2><p class="muted">Application locale — vos données restent sur cet appareil.</p>
+<div id="firstSetup" class="hidden"><label>Créer un mot de passe</label><input id="newPass" type="password" autocomplete="new-password" placeholder="6 caractères minimum" onkeydown="if(event.key==='Enter'){event.preventDefault();createPassword()}"><label>Confirmer le mot de passe</label><input id="confirmPass" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter'){event.preventDefault();createPassword()}"><button style="width:100%;margin-top:14px" onclick="createPassword()">Créer et ouvrir</button></div>
+<div id="login"><label>Mot de passe</label><input id="pass" type="password" autocomplete="current-password" placeholder="Votre mot de passe" onkeydown="if(event.key==='Enter'){event.preventDefault();unlock()}"><button style="width:100%;margin-top:14px" onclick="unlock()">Déverrouiller</button></div><p id="lockMsg" class="small" style="color:#bd3030"></p></div></div>
 <header><div style="flex:1;order:1"><h1>🔧 GESTION MAINTENANCE</h1><small>Suivi des équipements et maintenance préventive</small></div><div id="shipNameHeader" style="text-align:center;flex:1;order:2"><div id="shipNameDisplay" style="display:inline-block;font-size:20px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:6px 16px">Navire / Société</div></div><div id="headerRight" style="flex:1;order:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px"><div class="row" style="justify-content:flex-end"><button class="secondary" id="themeBtn" onclick="toggleTheme()" type="button">🌙 Mode sombre</button><button class="secondary" id="installBtn" onclick="installApp()" style="display:none">Installer</button><button class="secondary" onclick="lockApp()">Verrouiller</button></div><div id="headerClock" style="font-size:13px;opacity:.9;text-align:right;white-space:nowrap"><span id="headerClockDate"></span> &nbsp;•&nbsp; <span id="headerClockTime" style="font-weight:700;font-size:15px"></span></div></div></header>
 <div class="wrap">
-<nav>
- <button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button>
- <button data-tab="equipment" onclick="clearEqFilter();showTab('equipment',this)">Équipements</button>
- <button data-tab="interventions" onclick="showTab('interventions',this)">Interventions</button>
- <button data-tab="backup" onclick="showTab('backup',this)">Sauvegarde</button>
-</nav>
-<section id="dashboard">
- <h2>Vue générale</h2>
- <div class="grid">
-  <div class="card" style="cursor:pointer" title="Voir les équipements existés" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">équipements</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les pièces à surveiller" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir seulement les pièces en retard" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div>
-  <div class="card" style="cursor:pointer" title="Voir les interventions existantes" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">interventions</div><div class="small muted">Cliquer pour voir →</div></div>
- </div>
- <h2>Alertes de maintenance</h2><div id="alerts"></div>
- <div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div>
-</section>
-<section id="equipment" class="hidden">
- <div class="row between"><div class="row" style="cursor:pointer" onclick="toggleEquipmentForm()"><h2 style="margin:0">Parc des équipements</h2><span id="eqFormArrow" style="font-size:20px">▶</span></div><button onclick="openEquipmentForm()">+ Ajouter</button></div>
- <div id="equipmentForm" class="card hidden">
-  <h3 id="formTitle">Nouvel équipement</h3>
-  <input type="hidden" id="editId">
-  <div class="formgrid">
-   <div style="position:relative">
-  <label>Equipement *</label>
-  <div style="display:flex;gap:6px"><input id="eqName" placeholder="Choisir ou saisir un équipement" required autocomplete="off" onclick="showFieldDropdown('eqName',false,false)" onfocus="showFieldDropdown('eqName',false,false)" oninput="showFieldDropdown('eqName',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqName',true,false)">▼</button></div>
-  <div id="eqNameDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div>
-</div>
-   <div style="position:relative"><label>Pièces/Maintenance</label><div style="display:flex;gap:6px"><input id="eqType" placeholder="Choisir d'abord un équipement" autocomplete="off" onclick="showFieldDropdown('eqType',false,false)" onfocus="showFieldDropdown('eqType',false,false)" oninput="showFieldDropdown('eqType',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqType',true,false)">▼</button></div><div id="eqTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div style="position:relative"><label>Référence / numéro</label><div style="display:flex;gap:6px"><input id="eqRef" placeholder="Choisir d'abord une pièce" autocomplete="off" onclick="showFieldDropdown('eqRef',false,false)" onfocus="showFieldDropdown('eqRef',false,false)" oninput="showFieldDropdown('eqRef',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqRef',true,false)">▼</button></div><div id="eqRefDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div style="position:relative"><label>Emplacement</label><div style="display:flex;gap:6px"><input id="eqPlace" placeholder="Choisir d'abord une référence" autocomplete="off" onclick="showFieldDropdown('eqPlace',false,false)" onfocus="showFieldDropdown('eqPlace',false,false)" oninput="showFieldDropdown('eqPlace',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqPlace',true,false)">▼</button></div><div id="eqPlaceDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
-   <div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
-   <div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
-   <div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="text" inputmode="text" placeholder="Ex. 50 ou N/A" value="50"></div>
-   <div><label>Hauteur actuelle (m, de haut en bas)</label><input id="eqHeight" type="text" inputmode="text" placeholder="Ex. 3.5 ou N/A"></div>
-   <div><label>Seuil d'alerte hauteur (m)</label><input id="eqHeightThreshold" type="text" inputmode="text" placeholder="Ex. 1.0 ou N/A"></div>
-  </div>
-  <label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea>
-  <div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div>
-  <p class="small muted">Pour un équipement neuf, mettez le compteur actuel dans « Heures actuelles » et 0 dans « Dernier entretien à ». Tapez <b>N/A</b> dans « Heures actuelles » : les 3 autres champs passent en N/A tout seuls.</p>
- </div>
- <div class="row" style="margin:12px 0"><input id="filterEq" placeholder="Rechercher un équipement..." oninput="renderEquipment()"></div>
- <div id="equipmentList"></div>
-</section>
-<section id="interventions" class="hidden">
- <div class="row between" style="cursor:pointer" onclick="toggleJobForm()"><h2 style="margin:0">Enregistrer une intervention</h2><span id="jobFormArrow" style="font-size:20px">▶</span></div>
- <div class="card hidden" id="jobForm">
-  <div class="formgrid">
-   <div>
-  <label>Equipement *</label>
-  <select id="jobEquipment" required onchange="updateJobEquipmentType(true)">
-    <option value="">-- Choisir un équipement --</option>
-  </select>
-</div>
-   <div style="position:relative"><label>Pièces/Maintenance</label><input type="hidden" id="jobEquipmentId"><div style="display:flex;gap:6px"><input id="jobEquipmentType" placeholder="Choisir d'abord un équipement" autocomplete="off" onclick="showJobTypeDropdown(false,false)" onfocus="showJobTypeDropdown(false,false)" oninput="showJobTypeDropdown(false,true);syncJobEquipmentId()"><button type="button" class="secondary" style="min-width:42px" onclick="showJobTypeDropdown(true,false)">▼</button></div><div id="jobEquipmentTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
-   <div><label>Date *</label><input id="jobDate" type="date"></div>
-   <div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div>
-   <div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div>
-   <div><label>Compteur au moment de l'intervention (h)</label><input id="jobHours" type="text" inputmode="decimal" placeholder="Ex. 1250 ou N/A"></div>
-  </div>
-  <label>Travaux effectués / pièces remplacées *</label><textarea id="jobDesc" placeholder="Décrire les travaux réalisés..."></textarea>
-  <label>Technicien / responsable *</label><input id="jobTech" placeholder="Nom du technicien" required>
-  <div class="actions"><button onclick="saveJob()">Enregistrer l'intervention</button></div>
-  <p class="small muted">Une intervention de type « Entretien préventif » remet à zéro le calcul de l'intervalle à partir du compteur saisi.</p>
- </div>
- <h2>Historique</h2><div id="jobList"></div>
-</section>
-<section id="backup" class="hidden">
- <div class="row between" style="cursor:pointer" onclick="toggleBackup()"><h2 style="margin:0">Sauvegarde et sécurité</h2><span id="backupArrow" style="font-size:20px">▶</span></div>
- <div id="backupContent" class="hidden">
- <div class="notice warning">Important : les données sont stockées sur cet appareil et dans ce navigateur. Exportez régulièrement une sauvegarde et conservez-la ailleurs. La désinstallation ou l'effacement des données du navigateur peut supprimer les données locales.</div>
- <div class="card">
-  <h3>Exporter une sauvegarde</h3><p class="muted small">Fichier JSON contenant vos données chiffrées. Gardez votre mot de passe pour pouvoir le restaurer.</p>
-  <button onclick="exportBackup()">Télécharger la sauvegarde</button>
- </div>
- <div class="card" style="margin-top:12px">
-  <h3>Restaurer une sauvegarde</h3><label>Choisir un fichier de sauvegarde JSON</label><input id="backupFile" type="file" accept=".json,application/json">
-  <button style="margin-top:10px" onclick="importBackup()">Restaurer</button>
- </div>
- <div class="card" style="margin-top:12px">
-  <h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button>
- </div>
- <div class="card" id="sensitiveGate" style="margin-top:12px">
-<h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3>
-<p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p>
-<label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe" onkeydown="if(event.key==='Enter'){event.preventDefault();showSensitive()}">
-<button style="margin-top:10px" onclick="showSensitive()">Afficher</button>
-<p id="sensitiveMsg" class="small" style="color:#FF7A00"></p>
-</div>
-<div id="sensitiveZone" class="hidden">
-<div class="card" style="margin-bottom:12px">
-<button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button>
-<p class="small muted">Clique ici après avoir fini, pour tout recacher.</p>
-</div>
-<div class="card" style="margin-top:12px">
-  <h3>🚢 Nom du navire / société</h3>
-  <p class="small muted">Ce nom s'affiche en haut, au milieu, à côté de « Gestion de maintenance ». Il ne se change qu'ici, après le mot de passe.</p>
-  <label>Nom du navire ou de la société</label>
-  <input id="shipNameInput" placeholder="Ex. MV ... / Société ...">
-  <button style="margin-top:10px" onclick="saveShipName()">Enregistrer le nom</button>
-  <p id="shipNameMsg" class="small" style="color:#16834a"></p>
-</div>
-<div class="card" style="margin-top:12px">
-  <h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password">
-  <label>Nouveau mot de passe</label><input id="passA" type="password">
-  <label>Confirmer le nouveau mot de passe</label><input id="passB" type="password">
-  <button style="margin-top:10px" onclick="changePassword()">Changer le mot de passe</button>
- </div>
-
- <div class="card" style="margin-top:12px">
-  <h3>☁️ Synchronisation entre appareils</h3>
-  <p class="small muted">Connectez le même compte sur l'ordinateur et le téléphone pour partager les équipements et interventions. Les changements locaux restent disponibles hors ligne et seront envoyés lors du retour d'Internet.</p>
-  <div class="notice small">Même projet Firebase que Stock : <b>stock-8e896</b>. Collection séparée <b>maintenance</b> : Stock, PMS et Maintenance ne se mélangent pas. Protégé : seulement si tu es connecté.</div>
-  <div class="formgrid">
-   <div><label>Adresse e-mail du compte</label><input id="sbEmail" type="email" placeholder="vous@exemple.com"></div>
-   <div><label>Mot de passe du compte cloud</label><input id="sbPassword" type="password" placeholder="Mot de passe Firebase"></div>
-  </div>
-  <div class="actions">
-   <button onclick="cloudSignUp()">Créer le compte cloud</button>
-   <button class="secondary" onclick="cloudLogin()">Se connecter</button>
-   <button class="secondary" onclick="cloudSync()">Synchroniser maintenant</button>
-   <button class="danger" onclick="cloudLogout()">Déconnecter</button>
-  </div>
-  <p id="cloudStatus" class="small muted">Cloud non configuré. Les données restent enregistrées sur cet appareil.</p>
- </div>
-
-<div class="card" style="margin-top:12px;border:2px solid #ef4444">
-<h3>🗑️ Réinitialisation</h3>
-<p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p>
-<button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button>
-<p class="small muted">Il faudra confirmer 2 fois.</p>
-</div>
-</div>
-</div>
-</section>
-<footer>Gestion de maintenance by Narivelo 2026</footer>
-</div>
+<nav><button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Tableau de bord</button><button data-tab="equipment" onclick="clearEqFilter();showTab('equipment',this)">Équipements</button><button data-tab="interventions" onclick="showTab('interventions',this)">Interventions</button><button data-tab="backup" onclick="showTab('backup',this)">Sauvegarde</button></nav>
+<section id="dashboard"><h2>Vue générale</h2><div class="grid"><div class="card" style="cursor:pointer" onclick="goDashboard('equipment','all')"><div class="muted">Équipements</div><div class="stat" id="statTotal">0</div><div class="small muted">équipements</div><div class="small muted">Cliquer pour voir →</div></div><div class="card" style="cursor:pointer" onclick="goDashboard('equipment','soon')"><div class="muted">À surveiller</div><div class="stat" id="statSoon">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div><div class="card" style="cursor:pointer" onclick="goDashboard('equipment','late')"><div class="muted">En retard</div><div class="stat" id="statLate">0</div><div class="small muted">pièces</div><div class="small muted">Cliquer pour voir →</div></div><div class="card" style="cursor:pointer" onclick="goDashboard('interventions')"><div class="muted">Interventions</div><div class="stat" id="statJobs">0</div><div class="small muted">interventions</div><div class="small muted">Cliquer pour voir →</div></div></div><h2>Alertes de maintenance</h2><div id="alerts"></div><div class="notice small">Les heures sont cumulées manuellement : saisissez régulièrement le compteur de chaque machine. Une alerte apparaît lorsque l'échéance approche ou est dépassée.</div></section>
+<section id="equipment" class="hidden"><div class="row between"><div class="row" style="cursor:pointer" onclick="toggleEquipmentForm()"><h2 style="margin:0">Parc des équipements</h2><span id="eqFormArrow" style="font-size:20px">▶</span></div><button onclick="openEquipmentForm()">+ Ajouter</button></div><div id="equipmentForm" class="card hidden"><h3 id="formTitle">Nouvel équipement</h3><input type="hidden" id="editId"><div class="formgrid">
+<div style="position:relative"><label>Equipement *</label><div style="display:flex;gap:6px"><input id="eqName" placeholder="Choisir ou saisir un équipement" required autocomplete="off" onclick="showFieldDropdown('eqName',false,false)" onfocus="showFieldDropdown('eqName',false,false)" oninput="showFieldDropdown('eqName',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqName',true,false)">▼</button></div><div id="eqNameDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+<div style="position:relative"><label>Pièces/Maintenance</label><div style="display:flex;gap:6px"><input id="eqType" placeholder="Choisir d'abord un équipement" autocomplete="off" onclick="showFieldDropdown('eqType',false,false)" onfocus="showFieldDropdown('eqType',false,false)" oninput="showFieldDropdown('eqType',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqType',true,false)">▼</button></div><div id="eqTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+<div style="position:relative"><label>Référence / numéro</label><div style="display:flex;gap:6px"><input id="eqRef" placeholder="Choisir d'abord une pièce" autocomplete="off" onclick="showFieldDropdown('eqRef',false,false)" onfocus="showFieldDropdown('eqRef',false,false)" oninput="showFieldDropdown('eqRef',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqRef',true,false)">▼</button></div><div id="eqRefDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+<div style="position:relative"><label>Emplacement</label><div style="display:flex;gap:6px"><input id="eqPlace" placeholder="Choisir d'abord une référence" autocomplete="off" onclick="showFieldDropdown('eqPlace',false,false)" onfocus="showFieldDropdown('eqPlace',false,false)" oninput="showFieldDropdown('eqPlace',false,true);updateCascade()"><button type="button" class="secondary" style="min-width:42px" onclick="showFieldDropdown('eqPlace',true,false)">▼</button></div><div id="eqPlaceDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+<div><label>Heures actuelles du compteur *</label><input id="eqHours" type="text" inputmode="text" placeholder="Ex. 1250 ou N/A" oninput="autoNA()"> <button type="button" class="secondary" style="margin-top:6px" onclick="setNA()">Pas de compteur → mettre N/A</button></div>
+<div><label>Intervalle d'entretien (heures) *</label><input id="eqInterval" type="text" inputmode="text" placeholder="Ex. 500 ou N/A"></div>
+<div><label>Dernier entretien à (heures compteur)</label><input id="eqLast" type="text" inputmode="text" placeholder="Ex. 1000 ou N/A"></div>
+<div><label>Seuil d'alerte avant entretien (heures)</label><input id="eqWarning" type="text" inputmode="text" placeholder="Ex. 50 ou N/A" value="50"></div>
+<div><label>Hauteur actuelle (m, de haut en bas)</label><input id="eqHeight" type="text" inputmode="text" placeholder="Ex. 3.5 ou N/A"></div>
+<div><label>Seuil d'alerte hauteur (m)</label><input id="eqHeightThreshold" type="text" inputmode="text" placeholder="Ex. 1.0 ou N/A"></div>
+</div><label>Notes</label><textarea id="eqNotes" placeholder="Puissance, tension, observations..."></textarea><div class="actions"><button onclick="saveEquipment()">Enregistrer</button><button class="secondary" onclick="closeEquipmentForm()">Annuler</button></div><p class="small muted">Pour un équipement neuf, mettez le compteur actuel dans « Heures actuelles » et 0 dans « Dernier entretien à ». Tapez <b>N/A</b> dans « Heures actuelles » : les 3 autres champs passent en N/A tout seuls.</p></div><div class="row" style="margin:12px 0"><input id="filterEq" placeholder="Rechercher un équipement..." oninput="renderEquipment()"></div><div id="equipmentList"></div></section>
+<section id="interventions" class="hidden"><div class="row between" style="cursor:pointer" onclick="toggleJobForm()"><h2 style="margin:0">Enregistrer une intervention</h2><span id="jobFormArrow" style="font-size:20px">▶</span></div><div class="card hidden" id="jobForm"><div class="formgrid">
+<div><label>Equipement *</label><select id="jobEquipment" required onchange="updateJobEquipmentType(true)"><option value="">-- Choisir un équipement --</option></select></div>
+<div style="position:relative"><label>Pièces/Maintenance</label><input type="hidden" id="jobEquipmentId"><div style="display:flex;gap:6px"><input id="jobEquipmentType" placeholder="Choisir d'abord un équipement" autocomplete="off" onclick="showJobTypeDropdown(false,false)" onfocus="showJobTypeDropdown(false,false)" oninput="showJobTypeDropdown(false,true);syncJobEquipmentId()"><button type="button" class="secondary" style="min-width:42px" onclick="showJobTypeDropdown(true,false)">▼</button></div><div id="jobEquipmentTypeDropdown" class="dropdown-list hidden" style="position:absolute;left:0;right:0;top:100%;z-index:30;max-height:220px;overflow:auto;background:var(--card,#222);border:1px solid var(--line,#444);border-radius:10px;margin-top:4px"></div></div>
+<div><label>Date *</label><input id="jobDate" type="date"></div><div><label>Heure de l’intervention *</label><input id="jobTime" type="time" required></div><div><label>Type d'intervention</label><select id="jobType"><option>Entretien préventif</option><option>Réparation corrective</option><option>Inspection</option><option>Lubrification</option><option>Remplacement de pièce</option></select></div><div><label>Compteur au moment de l'intervention (h)</label><input id="jobHours" type="text" inputmode="decimal" placeholder="Ex. 1250 ou N/A"></div></div><label>Travaux effectués / pièces remplacées *</label><textarea id="jobDesc" placeholder="Décrire les travaux réalisés..."></textarea><label>Technicien / responsable *</label><input id="jobTech" placeholder="Nom du technicien" required><div class="actions"><button onclick="saveJob()">Enregistrer l'intervention</button></div><p class="small muted">Une intervention de type « Entretien préventif » remet à zéro le calcul de l'intervalle à partir du compteur saisi.</p></div><h2>Historique</h2><div id="jobList"></div></section>
+<section id="backup" class="hidden"><div class="row between" style="cursor:pointer" onclick="toggleBackup()"><h2 style="margin:0">Sauvegarde et sécurité</h2><span id="backupArrow" style="font-size:20px">▶</span></div><div id="backupContent" class="hidden">
+<div class="notice warning">Important : les données sont stockées sur cet appareil et dans ce navigateur. Exportez régulièrement une sauvegarde et conservez-la ailleurs. La désinstallation ou l'effacement des données du navigateur peut supprimer les données locales.</div>
+<div class="card"><h3>Exporter une sauvegarde</h3><p class="muted small">Fichier JSON contenant vos données chiffrées. Gardez votre mot de passe pour pouvoir le restaurer.</p><button onclick="exportBackup()">Télécharger la sauvegarde</button></div>
+<div class="card" style="margin-top:12px"><h3>Restaurer une sauvegarde</h3><label>Choisir un fichier de sauvegarde JSON</label><input id="backupFile" type="file" accept=".json,application/json"><button style="margin-top:10px" onclick="importBackup()">Restaurer</button></div>
+<div class="card" style="margin-top:12px"><h3>Exporter la liste des équipements (CSV)</h3><button class="secondary" onclick="exportCSV()">Télécharger le fichier CSV</button></div>
+<div class="card" id="sensitiveGate" style="margin-top:12px"><h3>🔒 Synchro, mot de passe et réinitialisation — protégé</h3><p class="small muted">La synchronisation, le changement de mot de passe et la réinitialisation sont cachés. Tape ton mot de passe de l'appli pour les afficher.</p><label>Mot de passe de l'appli</label><input id="sensitivePass" type="password" autocomplete="current-password" placeholder="Ton mot de passe" onkeydown="if(event.key==='Enter'){event.preventDefault();showSensitive()}"><button style="margin-top:10px" onclick="showSensitive()">Afficher</button><p id="sensitiveMsg" class="small" style="color:#FF7A00"></p></div>
+<div id="sensitiveZone" class="hidden"><div class="card" style="margin-bottom:12px"><button class="danger" onclick="hideSensitive()">🔒 Masquer la synchro, le mot de passe et la réinitialisation</button><p class="small muted">Clique ici après avoir fini, pour tout recacher.</p></div>
+<div class="card" style="margin-top:12px"><h3>🚢 Nom du navire / société</h3><p class="small muted">Ce nom s'affiche en haut, au milieu, à côté de « Gestion de maintenance ». Il ne se change qu'ici, après le mot de passe.</p><label>Nom du navire ou de la société</label><input id="shipNameInput" placeholder="Ex. MV ... / Société ..."><button style="margin-top:10px" onclick="saveShipName()">Enregistrer le nom</button><p id="shipNameMsg" class="small" style="color:#16834a"></p></div>
+<div class="card" style="margin-top:12px"><h3>Changer le mot de passe</h3><label>Mot de passe actuel</label><input id="oldPass" type="password"><label>Nouveau mot de passe</label><input id="passA" type="password"><label>Confirmer le nouveau mot de passe</label><input id="passB" type="password"><button style="margin-top:10px" onclick="changePassword()">Changer le mot de passe</button></div>
+<div class="card" style="margin-top:12px"><h3>☁ Synchronisation entre appareils</h3><p class="small muted">Connectez le même compte sur l'ordinateur et le téléphone pour partager les équipements et interventions. Les changements locaux restent disponibles hors ligne et seront envoyés lors du retour d'Internet.</p><div class="notice small">Même projet Firebase que Stock : <b>stock-8e896</b>. Collection séparée <b>maintenance</b> : Stock, PMS et Maintenance ne se mélangent pas. Protégé : seulement si tu es connecté.</div><div class="formgrid"><div><label>Adresse e-mail du compte</label><input id="sbEmail" type="email" placeholder="vous@exemple.com"></div><div><label>Mot de passe du compte cloud</label><input id="sbPassword" type="password" placeholder="Mot de passe Firebase"></div></div><div class="actions"><button onclick="cloudSignUp()">Créer le compte cloud</button><button class="secondary" onclick="cloudLogin()">Se connecter</button><button class="secondary" onclick="cloudSync()">Synchroniser maintenant</button><button class="danger" onclick="cloudLogout()">Déconnecter</button></div><p id="cloudStatus" class="small muted">Cloud non configuré. Les données restent enregistrées sur cet appareil.</p></div>
+<div class="card" style="margin-top:12px;border:2px solid #ef4444"><h3>🗑 Réinitialisation</h3><p class="small muted">Efface <b>tous</b> les équipements et <b>toutes</b> les interventions, sur cet appareil <b>et</b> dans le cloud. Cette action ne peut pas être annulée. Exporte d'abord une sauvegarde si tu veux garder tes données.</p><button class="danger" style="margin-top:10px" onclick="resetAllData()">Réinitialiser tout effacer</button><p class="small muted">Il faudra confirmer 2 fois.</p></div>
+</div></div></section>
+<footer>Gestion de maintenance by Narivelo 2026</footer></div>
 <script>
-// Anti-cache : l'ancien service worker gardait l'ancienne version (sans N/A) même après remplacement
-if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}
-if(window.caches){caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))).catch(()=>{})}
-const STORE='gm_encrypted_v1';
-const SHIP_STORE='gm_shipname_v1';
-const THEME_STORE='gm_theme_v1';
+/* CORRIGE vNA7-CORRIGE :
+ - SUPPRIME l'anti-cache qui désinstallait le SW à chaque ouverture à chaque ouverture -> c'est lui qui tuait l'offline
+ - SUPPRIME le polling cloudPull toutes les 5s + visibility/focus qui écrasaient le local par le cloud
+ - UN SEUL register sw.js, en bas
+ - resetAllData efface aussi le cloud (avant : seulement local, le cloud ramenait tout)
+*/
+const STORE='gm_encrypted_v1'; const SHIP_STORE='gm_shipname_v1'; const THEME_STORE='gm_theme_v1';
 let key=null, db={equipment:[],jobs:[]};
 const $=id=>document.getElementById(id);
-function applyTheme(theme){
-  const chosen=theme==='dark'?'dark':'light';
-  document.documentElement.dataset.theme=chosen;
-  const btn=$('themeBtn');
-  if(btn)btn.textContent=chosen==='dark'?'☀️ Mode clair':'🌙 Mode sombre';
-}
-function toggleTheme(){
-  const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
-  localStorage.setItem(THEME_STORE,next);
-  applyTheme(next);
-}
+function applyTheme(theme){const chosen=theme==='dark'?'dark':'light';document.documentElement.dataset.theme=chosen;const btn=$('themeBtn');if(btn)btn.textContent=chosen==='dark'?'☀ Mode clair':'🌙 Mode sombre';}
+function toggleTheme(){const next=document.documentElement.dataset.theme==='dark'?'light':'dark';localStorage.setItem(THEME_STORE,next);applyTheme(next);}
 applyTheme(localStorage.getItem(THEME_STORE)||'light');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 function parseHours(v){const s=String(v??'').trim().toLowerCase();if(s===''||s==='n/a'||s==='na'||s==='-')return null;const n=Number(s.replace(',','.'));return Number.isFinite(n)?n:null}
@@ -272,319 +132,48 @@ function initLock(){const raw=localStorage.getItem(STORE);$('firstSetup').classL
 async function createPassword(){const p=$('newPass').value;if(p.length<6){return msg('Le mot de passe doit contenir au moins 6 caractères.')}if(p!==$('confirmPass').value)return msg('Les deux mots de passe ne correspondent pas.');try{const salt=crypto.getRandomValues(new Uint8Array(16));key=await derive(p,salt);localStorage.setItem(STORE+'_salt',b64(salt));db={equipment:[],jobs:[]};await persist();openApp()}catch(e){msg('Chiffrement indisponible sur ce navigateur. Ouvrez le fichier dans un navigateur compatible.')} }
 async function unlock(){const p=$('pass').value;try{const raw=JSON.parse(localStorage.getItem(STORE));const salt=unb64(raw.salt);key=await derive(p,salt);db=await decryptData(raw); try{ if(!(db.shipName||'').trim() && (localStorage.getItem(SHIP_STORE)||'').trim()) db.shipName=localStorage.getItem(SHIP_STORE); }catch(e){} openApp()}catch(e){msg('Mot de passe incorrect ou données illisibles.')} }
 function msg(t){$('lockMsg').textContent=t}
-function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); startAutoSync(); cloudSync().catch(function(){}); } else { startAutoSync(); } }
+function openApp(){$('lock').classList.add('hidden');$('pass').value='';renderAll(); if(cloudSession && navigator.onLine){ cloudMessage('Connexion au cloud : récupération des dernières données…'); cloudSync().catch(function(){}); } }
 function lockApp(){key=null;db={equipment:[],jobs:[]};$('lock').classList.remove('hidden');$('pass').value='';}
-
 let dashboardEqFilter='all';
-function goDashboard(target, filter){
-  dashboardEqFilter = filter || 'all';
-  const btn=document.querySelector('nav button[data-tab="'+target+'"]');
-  if(btn) showTab(target, btn);
-  if(target==='equipment'){ try{renderEquipment();}catch(e){} }
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-function clearEqFilter(){
-  dashboardEqFilter='all';
-  const f=$('filterEq'); if(f) f.value='';
-  try{renderEquipment();}catch(e){}
-}
+function goDashboard(target, filter){dashboardEqFilter = filter || 'all';const btn=document.querySelector('nav button[data-tab="'+target+'"]');if(btn) showTab(target, btn);if(target==='equipment'){ try{renderEquipment();}catch(e){} }window.scrollTo({top:0,behavior:'smooth'});}
+function clearEqFilter(){dashboardEqFilter='all';const f=$('filterEq'); if(f) f.value='';try{renderEquipment();}catch(e){}}
 function toggleBackup(){ const c=$('backupContent'); if(!c) return; c.classList.toggle('hidden'); const a=$('backupArrow'); if(a) a.textContent = c.classList.contains('hidden') ? '▶' : '▼'; }
 function showTab(id,btn){ if(id!=="backup"){ try{ hideSensitive(); }catch(e){} }document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));['dashboard','equipment','interventions','backup'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');renderAll()}
 function status(e){if(!isNA(e.height)&&!isNA(e.heightThreshold)&&Number(e.height)<=Number(e.heightThreshold))return {cls:'late',label:'Hauteur basse',remain:Infinity,heightLow:true,noHours:isNA(e.hours)};if(isNA(e.hours)||isNA(e.interval)||isNA(e.last))return {cls:'ok',label:'Sans compteur',remain:Infinity,noHours:true};const due=e.last+e.interval,remain=due-e.hours;if(remain<0)return {cls:'late',label:'En retard',remain};if(!isNA(e.warning)&&remain<=e.warning)return {cls:'soon',label:'À prévoir',remain};return {cls:'ok',label:'À jour',remain}}
-
-function updateHeaderClock(){
-  const dEl=$('headerClockDate'), tEl=$('headerClockTime'); if(!dEl||!tEl) return;
-  const now=new Date();
-  let dateStr=''; try{ dateStr=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ dateStr=now.toLocaleDateString(); }
-  dEl.textContent=dateStr.charAt(0).toUpperCase()+dateStr.slice(1);
-  try{ tEl.textContent=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }catch(e){ tEl.textContent=now.toLocaleTimeString(); }
-}
+function updateHeaderClock(){const dEl=$('headerClockDate'), tEl=$('headerClockTime'); if(!dEl||!tEl) return;const now=new Date();let dateStr=''; try{ dateStr=now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ dateStr=now.toLocaleDateString(); }dEl.textContent=dateStr.charAt(0).toUpperCase()+dateStr.slice(1);try{ tEl.textContent=now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }catch(e){ tEl.textContent=now.toLocaleTimeString(); }}
 updateHeaderClock(); setInterval(updateHeaderClock,1000);
 function fixNavOffset(){ try{ const h=document.querySelector('header'), n=document.querySelector('nav'); if(h&&n) n.style.top=h.offsetHeight+'px'; }catch(e){} }
-window.addEventListener('resize', fixNavOffset);
-window.addEventListener('orientationchange', fixNavOffset);
-fixNavOffset(); setTimeout(fixNavOffset, 300); setTimeout(fixNavOffset, 1000);
+window.addEventListener('resize', fixNavOffset);window.addEventListener('orientationchange', fixNavOffset);fixNavOffset(); setTimeout(fixNavOffset, 300); setTimeout(fixNavOffset, 1000);
 try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(fixNavOffset); }catch(e){}
-
 function updateShipNameDisplay(){ const el=$('shipNameDisplay'); if(!el) return; let v=(db.shipName||'').trim(); if(!v){ try{ v=(localStorage.getItem(SHIP_STORE)||'').trim(); if(v) db.shipName=v; }catch(e){} } el.textContent=v||'Navire / Société'; el.style.opacity=v?'1':'.85'; el.style.fontStyle=v?'normal':'italic'; }
 async function saveShipName(){ const v=($('shipNameInput')?.value||'').trim(); db.shipName=v; try{ if(v) localStorage.setItem(SHIP_STORE,v); else localStorage.removeItem(SHIP_STORE); }catch(e){} updateShipNameDisplay(); try{ await persist(); }catch(e){} updateShipNameDisplay(); const m=$('shipNameMsg'); if(m) m.textContent = v ? 'Nom enregistré : '+v : 'Nom effacé.'; }
 function renderAll(){updateShipNameDisplay();renderDashboard();renderEquipment();renderJobs();fillJobSelect()}
-function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));const eqNames=new Set(ss.map(x=>(x.e.name||'').trim().toLowerCase()).filter(Boolean));$('statTotal').textContent=eqNames.size;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}const alertGroups=new Map();
-  ss.filter(x=>x.s.cls!=='ok').forEach(x=>{
-    const key=(x.e.name||'').trim().toLowerCase()+'|'+x.s.cls+'|'+x.s.label;
-    if(!alertGroups.has(key)) alertGroups.set(key,{name:x.e.name, cls:x.s.cls, label:x.s.label, items:[]});
-    alertGroups.get(key).items.push(x);
-  });
-  [...alertGroups.values()].sort((a,b)=>Math.min(...a.items.map(x=>x.s.remain))-Math.min(...b.items.map(x=>x.s.remain))).forEach(g=>{
-    const d=document.createElement('div');d.className='item';
-    const rows=g.items.sort((a,b)=>a.s.remain-b.s.remain).map(({e,s})=>{
-      return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><p class="small"><strong>${esc(e.type)}</strong> <span class="muted">• Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</span></p><strong>${s.heightLow?'Hauteur : '+fmtHours(e.height)+' m (seuil : '+fmtHours(e.heightThreshold)+' m)':(s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes')}</strong></div>`;
-    }).join('');
-    d.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(g.name)}</strong><span class="pill ${g.cls}">${g.label}</span></div><div class="small muted">${g.items.length} pièce${g.items.length>1?'s':''} ${g.cls==='late'?'en retard':'à surveiller'}</div>${rows}`;
-    alerts.appendChild(d);
-  });if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
-function renderEquipment(){
- const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');
- if(!list)return;
- list.innerHTML='';
- const filtered=db.equipment.filter(e=>{
-   if(!(e.name+' '+e.ref+' '+e.type+' '+e.place).toLowerCase().includes(q)) return false;
-   if(dashboardEqFilter==='soon') return status(e).cls==='soon';
-   if(dashboardEqFilter==='late') return status(e).cls==='late';
-   return true;
- });
- if(dashboardEqFilter==='soon'||dashboardEqFilter==='late'){
-   const banner=document.createElement('div');
-   banner.className='notice';
-   banner.innerHTML='Affichage : <b>'+filtered.length+' pièce'+(filtered.length>1?'s':'')+' '+(dashboardEqFilter==='soon'?'à surveiller':'en retard')+' seulement</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';
-   list.appendChild(banner);
- }
- const groups=new Map();
- filtered.forEach(e=>{
-   const name=(e.name||'').trim();
-   const groupKey=name.toLocaleLowerCase('fr');
-   if(!groups.has(groupKey))groups.set(groupKey,{name,items:[]});
-   groups.get(groupKey).items.push(e);
- });
- const sortedGroups=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));
- sortedGroups.forEach(group=>{
-   const card=document.createElement('div');
-   card.className='item';
-   const rows=group.items.map(e=>{
-     const st=status(e);
-     return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-       <div class="row between"><strong>${esc(e.type||'Type non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div>
-       <p class="small"><strong style="color:var(--text);font-weight:800">${esc(e.ref||'Sans référence')}</strong> <span class="muted">• ${esc(e.place||'Emplacement non précisé')}</span></p>
-       <div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div>
-       <p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>
-       ${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}
-       <div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div>
-     </div>`;
-   }).join('');
-   card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} pièce${group.items.length>1?'s':''}</span></div>${rows}`;
-   list.appendChild(card);
- });
- if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';
-}
+function renderDashboard(){const ss=db.equipment.map(e=>({e,s:status(e)}));const eqNames=new Set(ss.map(x=>(x.e.name||'').trim().toLowerCase()).filter(Boolean));$('statTotal').textContent=eqNames.size;$('statSoon').textContent=ss.filter(x=>x.s.cls==='soon').length;$('statLate').textContent=ss.filter(x=>x.s.cls==='late').length;$('statJobs').textContent=db.jobs.length;const alerts=$('alerts');alerts.innerHTML='';if(!ss.length){alerts.innerHTML='<div class="card muted">Aucun équipement enregistré. Ajoutez votre première machine dans l’onglet Équipements.</div>';return}const alertGroups=new Map();ss.filter(x=>x.s.cls!=='ok').forEach(x=>{const key=(x.e.name||'').trim().toLowerCase()+'|'+x.s.cls+'|'+x.s.label;if(!alertGroups.has(key)) alertGroups.set(key,{name:x.e.name, cls:x.s.cls, label:x.s.label, items:[]});alertGroups.get(key).items.push(x);});[...alertGroups.values()].sort((a,b)=>Math.min(...a.items.map(x=>x.s.remain))-Math.min(...b.items.map(x=>x.s.remain))).forEach(g=>{const d=document.createElement('div');d.className='item';const rows=g.items.sort((a,b)=>a.s.remain-b.s.remain).map(({e,s})=>{return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><p class="small"><strong>${esc(e.type)}</strong> <span class="muted">• Compteur : ${fmtHours(e.hours)}${isNA(e.hours)?'':' h'} • Prochaine échéance : ${(isNA(e.last)||isNA(e.interval))?'N/A':(e.last+e.interval)+' h'}</span></p><strong>${s.heightLow?'Hauteur : '+fmtHours(e.height)+' m (seuil : '+fmtHours(e.heightThreshold)+' m)':(s.remain<0?Math.abs(s.remain)+' h de dépassement':s.remain+' h restantes')}</strong></div>`;}).join('');d.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(g.name)}</strong><span class="pill ${g.cls}">${g.label}</span></div><div class="small muted">${g.items.length} pièce${g.items.length>1?'s':''} ${g.cls==='late'?'en retard':'à surveiller'}</div>${rows}`;alerts.appendChild(d);});if(!alerts.children.length)alerts.innerHTML='<div class="card"><span class="pill ok">Tout est à jour</span><p class="muted">Aucune maintenance proche ou dépassée.</p></div>'}
+function renderEquipment(){const q=($('filterEq')?.value||'').toLowerCase(),list=$('equipmentList');if(!list)return;list.innerHTML='';const filtered=db.equipment.filter(e=>{if(!(e.name+' '+e.ref+' '+e.type+' '+e.place).toLowerCase().includes(q)) return false;if(dashboardEqFilter==='soon') return status(e).cls==='soon';if(dashboardEqFilter==='late') return status(e).cls==='late';return true;});if(dashboardEqFilter==='soon'||dashboardEqFilter==='late'){const banner=document.createElement('div');banner.className='notice';banner.innerHTML='Affichage : <b>'+filtered.length+' pièce'+(filtered.length>1?'s':'')+' '+(dashboardEqFilter==='soon'?'à surveiller':'en retard')+' seulement</b> &nbsp;<button class="secondary" onclick="clearEqFilter()">Voir tous les équipements</button>';list.appendChild(banner);}const groups=new Map();filtered.forEach(e=>{const name=(e.name||'').trim();const groupKey=name.toLocaleLowerCase('fr');if(!groups.has(groupKey))groups.set(groupKey,{name,items:[]});groups.get(groupKey).items.push(e);});const sortedGroups=[...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'}));sortedGroups.forEach(group=>{const card=document.createElement('div');card.className='item';const rows=group.items.map(e=>{const st=status(e);return `<div class="equipment-unit" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="row between"><strong>${esc(e.type||'Type non précisé')}</strong><span class="pill ${st.cls}">${st.label}</span></div><p class="small"><strong style="color:var(--text);font-weight:800">${esc(e.ref||'Sans référence')}</strong> <span class="muted">• ${esc(e.place||'Emplacement non précisé')}</span></p><div class="row"><span><b>${fmtHours(e.hours)}</b>${isNA(e.hours)?'':' h compteur'}</span>${isNA(e.interval)?'<span>Entretien : N/A</span>':'<span>Entretien tous les '+e.interval+' h</span>'}${!isNA(e.height)?'<span> • Hauteur : '+fmtHours(e.height)+' m'+(!isNA(e.heightThreshold)?' (seuil : '+fmtHours(e.heightThreshold)+' m)':'')+'</span>':''}</div><p class="small">${st.noHours?'Pas de suivi par heures • Dernier entretien : N/A':(st.remain<0?'Dépassement : '+Math.abs(st.remain)+' h':'Avant entretien : '+st.remain+' h')+' • Dernier entretien à '+fmtHours(e.last)+(isNA(e.last)?'':' h')}</p>${e.notes?'<p class="small muted">'+esc(e.notes)+'</p>':''}<div class="actions"><button onclick="editEquipment('${e.id}')">Modifier</button><button class="secondary" onclick="addHours('${e.id}')">Actualiser compteur</button><button class="secondary" onclick="addHeight('${e.id}')">Actualiser hauteur</button><button class="secondary" onclick="recordFromEquipment('${e.id}')">Entretien effectué</button><button class="danger" onclick="deleteEquipment('${e.id}')">Supprimer</button></div></div>`;}).join('');card.innerHTML=`<div class="row between"><strong style="color:#ff8c00;font-weight:800">${esc(group.name)}</strong><span class="pill">${group.items.length} pièce${group.items.length>1?'s':''}</span></div>${rows}`;list.appendChild(card);});if(!list.children.length)list.innerHTML='<div class="card muted">Aucun équipement trouvé.</div>';}
 function openEquipmentForm(){ toggleEquipmentForm(true); try{updateCascade();}catch(e){}$('formTitle').textContent='Nouvel équipement';$('editId').value='';['eqName','eqRef','eqPlace','eqHours','eqLast','eqNotes','eqHeight','eqHeightThreshold'].forEach(x=>{if($(x))$(x).value=''});$('eqType').value='';$('eqInterval').value='500';$('eqWarning').value='50'}
 function closeEquipmentForm(){toggleEquipmentForm(false)}
-
 function uniqList(arr){const s=new Set(),o=[];arr.forEach(v=>{v=(v||'').trim();if(v&&!s.has(v.toLowerCase())){s.add(v.toLowerCase());o.push(v);}});return o.sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}));}
-function cascadeState(){
-  const name=($('eqName')?.value||'').trim(), type=($('eqType')?.value||'').trim(), ref=($('eqRef')?.value||'').trim();
-  return {name, type, ref, hasName:!!name, hasType:!!type, hasRef:!!ref};
-}
-function updateCascade(){
-  const s=cascadeState();
-  const typeEl=$('eqType'), refEl=$('eqRef'), placeEl=$('eqPlace');
-  if(typeEl){ typeEl.disabled=!s.hasName; typeEl.placeholder = s.hasName ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : 'Choisir d\'abord un équipement'; }
-  if(refEl){ refEl.disabled=!s.hasType; refEl.placeholder = s.hasType ? 'Choisir une référence de cette pièce ou saisir une nouvelle' : 'Choisir d\'abord une pièce'; }
-  if(placeEl){ placeEl.disabled=!s.hasRef; placeEl.placeholder = s.hasRef ? 'Choisir un emplacement pour cette référence ou saisir un nouveau' : 'Choisir d\'abord une référence'; }
-}
-function fieldDropdownItems(field){
-  const s=cascadeState();
-  if(field==='eqName') return {items: uniqList(db.equipment.map(e=>e.name)), blocked: null};
-  if(field==='eqType'){
-    if(!s.hasName) return {items: [], blocked: 'Choisir d\'abord un équipement.'};
-    return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name).map(e=>e.type)), blocked: null};
-  }
-  if(field==='eqRef'){
-    if(!s.hasName) return {items: [], blocked: 'Choisir d\'abord un équipement.'};
-    if(!s.hasType) return {items: [], blocked: 'Choisir d\'abord une pièce.'};
-    return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name && (e.type||'').trim()===s.type).map(e=>e.ref)), blocked: null};
-  }
-  if(field==='eqPlace'){
-    if(!s.hasName) return {items: [], blocked: 'Choisir d\'abord un équipement.'};
-    if(!s.hasType) return {items: [], blocked: 'Choisir d\'abord une pièce.'};
-    if(!s.hasRef) return {items: [], blocked: 'Choisir d\'abord une référence.'};
-    return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name && (e.type||'').trim()===s.type && (e.ref||'').trim()===s.ref).map(e=>e.place)), blocked: null};
-  }
-  return {items: [], blocked: null};
-}
-function showFieldDropdown(field, forceOpen, filterByTyped){
-  hideFieldDropdowns(field);
-  const dd=$(field+'Dropdown'); if(!dd) return;
-  const res=fieldDropdownItems(field);
-  if(res.blocked){
-    dd.innerHTML='<div style="padding:10px" class="small muted">'+res.blocked+'</div>';
-    dd.classList.remove('hidden'); if(forceOpen) $(field).focus(); return;
-  }
-  const typed=($(field).value||'').trim().toLowerCase();
-  const shown = (filterByTyped && typed) ? res.items.filter(v=>v.toLowerCase().includes(typed)) : res.items;
-  if(!shown.length){
-    dd.innerHTML='<div style="padding:10px" class="small muted">Aucune saisie existante à ce niveau — tapez une nouvelle valeur, elle sera enregistrée.</div>';
-  } else {
-    dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseFieldValue(\''+field+'\', this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')
-      + '<div onclick="hideFieldDropdowns();$(\''+field+'\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle valeur…</div>';
-  }
-  dd.classList.remove('hidden');
-  if(forceOpen) $(field).focus();
-}
-function chooseFieldValue(field, v){
-  $(field).value=v; hideFieldDropdowns();
-  if(field==='eqName'){ $('eqType').value=''; $('eqRef').value=''; $('eqPlace').value=''; }
-  if(field==='eqType'){ $('eqRef').value=''; $('eqPlace').value=''; }
-  if(field==='eqRef'){ $('eqPlace').value=''; }
-  updateCascade();
-}
+function cascadeState(){const name=($('eqName')?.value||'').trim(), type=($('eqType')?.value||'').trim(), ref=($('eqRef')?.value||'').trim();return {name, type, ref, hasName:!!name, hasType:!!type, hasRef:!!ref};}
+function updateCascade(){const s=cascadeState();const typeEl=$('eqType'), refEl=$('eqRef'), placeEl=$('eqPlace');if(typeEl){ typeEl.disabled=!s.hasName; typeEl.placeholder = s.hasName ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : "Choisir d'abord un équipement"; }if(refEl){ refEl.disabled=!s.hasType; refEl.placeholder = s.hasType ? 'Choisir une référence de cette pièce ou saisir une nouvelle' : "Choisir d'abord une pièce"; }if(placeEl){ placeEl.disabled=!s.hasRef; placeEl.placeholder = s.hasRef ? 'Choisir un emplacement pour cette référence ou saisir un nouveau' : "Choisir d'abord une référence"; }}
+function fieldDropdownItems(field){const s=cascadeState();if(field==='eqName') return {items: uniqList(db.equipment.map(e=>e.name)), blocked: null};if(field==='eqType'){if(!s.hasName) return {items: [], blocked: "Choisir d'abord un équipement."};return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name).map(e=>e.type)), blocked: null};}if(field==='eqRef'){if(!s.hasName) return {items: [], blocked: "Choisir d'abord un équipement."};if(!s.hasType) return {items: [], blocked: "Choisir d'abord une pièce."};return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name && (e.type||'').trim()===s.type).map(e=>e.ref)), blocked: null};}if(field==='eqPlace'){if(!s.hasName) return {items: [], blocked: "Choisir d'abord un équipement."};if(!s.hasType) return {items: [], blocked: "Choisir d'abord une pièce."};if(!s.hasRef) return {items: [], blocked: "Choisir d'abord une référence."};return {items: uniqList(db.equipment.filter(e=>(e.name||'').trim()===s.name && (e.type||'').trim()===s.type && (e.ref||'').trim()===s.ref).map(e=>e.place)), blocked: null};}return {items: [], blocked: null};}
+function showFieldDropdown(field, forceOpen, filterByTyped){hideFieldDropdowns(field);const dd=$(field+'Dropdown'); if(!dd) return;const res=fieldDropdownItems(field);if(res.blocked){dd.innerHTML='<div style="padding:10px" class="small muted">'+res.blocked+'</div>';dd.classList.remove('hidden'); if(forceOpen) $(field).focus(); return;}const typed=($(field).value||'').trim().toLowerCase();const shown = (filterByTyped && typed) ? res.items.filter(v=>v.toLowerCase().includes(typed)) : res.items;if(!shown.length){dd.innerHTML='<div style="padding:10px" class="small muted">Aucune saisie existante à ce niveau — tapez une nouvelle valeur, elle sera enregistrée.</div>';} else {dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseFieldValue(\''+field+'\', this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')+ '<div onclick="hideFieldDropdowns();$(\''+field+'\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle valeur…</div>';}dd.classList.remove('hidden');if(forceOpen) $(field).focus();}
+function chooseFieldValue(field, v){$(field).value=v; hideFieldDropdowns();if(field==='eqName'){ $('eqType').value=''; $('eqRef').value=''; $('eqPlace').value=''; }if(field==='eqType'){ $('eqRef').value=''; $('eqPlace').value=''; }if(field==='eqRef'){ $('eqPlace').value=''; }updateCascade();}
 function hideFieldDropdowns(except){ ['eqName','eqType','eqRef','eqPlace'].forEach(f=>{ if(f!==except){ const d=$(f+'Dropdown'); if(d) d.classList.add('hidden'); } }); }
-document.addEventListener('click', function(ev){
-  if(ev.target.closest('.dropdown-list') || ev.target.closest('#eqName') || ev.target.closest('#eqType') || ev.target.closest('#eqRef') || ev.target.closest('#eqPlace')) return;
-  hideFieldDropdowns();
-});
-function fillEquipmentChoices(){
-  const list=$('equipmentChoices');
-  if(!list)return;
-
-  list.innerHTML='';
-
-  db.equipment.forEach(e=>{
-    const option=document.createElement('option');
-    option.value=e.name;
-    list.appendChild(option);
-  });
-}
-function saveEquipment(){
-  // let et pas const : en N/A on doit réassigner hours/interval/last/warning en "N/A" (const faisait planter : Assignment to constant variable)
-  let id=$('editId').value,
-  height=parseHours($('eqHeight')?.value||''),
-  heightThreshold=parseHours($('eqHeightThreshold')?.value||''),
-  name=$('eqName').value.trim(),
-  hours=parseHours($('eqHours').value),
-  interval=parseHours($('eqInterval').value),
-  last=$('eqLast').value.trim()===''?0:parseHours($('eqLast').value),
-  warning=parseHours($('eqWarning').value);
-
-  if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours<0)||(interval!==null&&interval<1)||(last!==null&&last<0)||(warning!==null&&warning<0)||(hours!==null&&last!==null&&hours<last)){
-    alert('Vérifiez le nom, les heures, l’intervalle et le dernier entretien.');
-    return;
-  }
-
-  // Stockage en texte "N/A" : visible partout, jamais transformé en NaN/null par un autre code
-  if(!name||(height!==null&&height<0)||(heightThreshold!==null&&heightThreshold<0)){alert('Vérifiez la hauteur et son seuil (nombre positif ou N/A).');return;}
-  if(height===null){height='N/A';heightThreshold='N/A';}
-  if(String($('eqHeightThreshold')?.value||'').trim().toLowerCase()==='n/a')heightThreshold='N/A';
-  if(hours===null){hours='N/A';interval='N/A';last='N/A';warning='N/A';}
-  if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval='N/A';
-  if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last='N/A';
-  if(String($('eqWarning').value||'').trim().toLowerCase()==='n/a')warning='N/A';
-  const old=db.equipment.find(e=>e.id===id);
-
-  const e={
-    id:id||uid(),
-    name,
-    type:$('eqType').value.trim(),
-    ref:$('eqRef').value.trim(),
-    place:$('eqPlace').value.trim(),
-    hours,
-    interval,
-    last,
-    warning,
-    height,
-    heightThreshold,
-    notes:$('eqNotes').value.trim()
-  };
-
-  if(old)Object.assign(old,e);
-  else db.equipment.push(e);
-
-  // 1) On affiche tout de suite, même si la synchro cloud échoue après
-  // try/catch : une erreur d'affichage ne doit jamais bloquer la sauvegarde
-  try{closeEquipmentForm();renderAll();fillEquipmentChoices();}catch(e){console.warn('render',e)}
-  alert('Équipement enregistré : '+name+' • Heures : '+hoursVal(hours));
-  // 2) Sauvegarde en arrière-plan : un échec cloud ne doit plus annuler l'affichage
-  persist().catch(e=>alert('Équipement affiché, mais sauvegarde locale en échec : '+(e.message||e)));
-}
+document.addEventListener('click', function(ev){if(ev.target.closest('.dropdown-list') || ev.target.closest('#eqName') || ev.target.closest('#eqType') || ev.target.closest('#eqRef') || ev.target.closest('#eqPlace')) return;hideFieldDropdowns();});
+function saveEquipment(){let id=$('editId').value,height=parseHours($('eqHeight')?.value||''),heightThreshold=parseHours($('eqHeightThreshold')?.value||''),name=$('eqName').value.trim(),hours=parseHours($('eqHours').value),interval=parseHours($('eqInterval').value),last=$('eqLast').value.trim()===''?0:parseHours($('eqLast').value),warning=parseHours($('eqWarning').value);if(!name||$('eqHours').value.trim()===''||$('eqInterval').value.trim()===''||(hours!==null&&hours<0)||(interval!==null&&interval<1)||(last!==null&&last<0)||(warning!==null&&warning<0)||(hours!==null&&last!==null&&hours<last)){alert('Vérifiez le nom, les heures, l’intervalle et le dernier entretien.');return;}if(!name||(height!==null&&height<0)||(heightThreshold!==null&&heightThreshold<0)){alert('Vérifiez la hauteur et son seuil (nombre positif ou N/A).');return;}if(height===null){height='N/A';heightThreshold='N/A';}if(String($('eqHeightThreshold')?.value||'').trim().toLowerCase()==='n/a')heightThreshold='N/A';if(hours===null){hours='N/A';interval='N/A';last='N/A';warning='N/A';}if(String($('eqInterval').value||'').trim().toLowerCase()==='n/a')interval='N/A';if(String($('eqLast').value||'').trim().toLowerCase()==='n/a')last='N/A';if(String($('eqWarning').value||'').trim().toLowerCase()==='n/a')warning='N/A';const old=db.equipment.find(e=>e.id===id);const e={id:id||uid(),name,type:$('eqType').value.trim(),ref:$('eqRef').value.trim(),place:$('eqPlace').value.trim(),hours,interval,last,warning,height,heightThreshold,notes:$('eqNotes').value.trim()};if(old)Object.assign(old,e);else db.equipment.push(e);try{closeEquipmentForm();renderAll();}catch(e){console.warn('render',e)}alert('Équipement enregistré : '+name+' • Heures : '+hoursVal(hours));persist().catch(e=>alert('Équipement affiché, mais sauvegarde locale en échec : '+(e.message||e)));}
 function editEquipment(id){const e=db.equipment.find(x=>x.id===id);if(!e)return;openEquipmentForm();$('formTitle').textContent='Modifier l’équipement';$('editId').value=e.id;$('eqName').value=e.name;$('eqType').value=e.type;$('eqRef').value=e.ref;$('eqPlace').value=e.place;$('eqHours').value=hoursVal(e.hours);$('eqInterval').value=hoursVal(e.interval);$('eqLast').value=hoursVal(e.last);$('eqWarning').value=hoursVal(e.warning);if($('eqHeight'))$('eqHeight').value=hoursVal(e.height);if($('eqHeightThreshold'))$('eqHeightThreshold').value=hoursVal(e.heightThreshold);$('eqNotes').value=e.notes;try{updateCascade();}catch(err){}window.scrollTo({top:0,behavior:'smooth'})}
 function addHours(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.hours)){alert('Cet équipement est en N/A : pas de compteur à actualiser.');return}const v=prompt('Nouveau relevé du compteur en heures :',e.hours);if(v===null)return;const n=parseHours(v);if(n===null||n<e.hours){alert('Le nouveau compteur doit être supérieur ou égal au compteur actuel.');return}e.hours=n;persist().then(renderAll)}
 function addHeight(id){const e=db.equipment.find(x=>x.id===id);if(isNA(e.height)){alert('Cet équipement est en N/A pour la hauteur : modifie-le avec Modifier pour mettre une hauteur.');return}const v=prompt('Nouvelle hauteur actuelle (m, de haut en bas) :',e.height);if(v===null)return;const n=parseHours(v);if(n===null||n<0){alert('Saisissez une hauteur positive ou N/A.');return}e.height=n;try{renderAll()}catch(err){}persist().catch(()=>{});if(!isNA(e.heightThreshold)&&n<=e.heightThreshold)alert('Alerte hauteur : '+e.name+' est à '+n+' m, seuil : '+e.heightThreshold+' m.');}
 function deleteEquipment(id){if(!confirm('Supprimer cet équipement et son historique associé ?'))return;db.equipment=db.equipment.filter(e=>e.id!==id);db.jobs=db.jobs.filter(j=>j.equipmentId!==id);persist().then(renderAll)}
-function jobTypeItems(){
-  const name=($('jobEquipment')?.value||'').trim();
-  if(!name) return [];
-  return uniqList(db.equipment.filter(e=>(e.name||'').trim()===name).map(e=>e.type));
-}
-function syncJobEquipmentId(){
-  const name=($('jobEquipment')?.value||'').trim(), type=($('jobEquipmentType')?.value||'').trim();
-  const byName=db.equipment.filter(e=>(e.name||'').trim()===name);
-  const exact=byName.find(e=>(e.type||'').trim()===type);
-  $('jobEquipmentId').value = exact ? exact.id : (byName[0]?.id || '');
-  return exact || null;
-}
-function fillJobHoursFromPiece(piece){
-  if(!piece) return;
-  $('jobHours').value = isNA(piece.hours) ? 'N/A' : piece.hours;
-}
-function showJobTypeDropdown(forceOpen, filterByTyped){
-  const dd=$('jobEquipmentTypeDropdown'); if(!dd) return;
-  const name=($('jobEquipment')?.value||'').trim();
-  if(!name){
-    dd.innerHTML='<div style="padding:10px" class="small muted">Choisir d\'abord un équipement.</div>';
-    dd.classList.remove('hidden'); return;
-  }
-  const items=jobTypeItems();
-  const typed=($('jobEquipmentType').value||'').trim().toLowerCase();
-  const shown = (filterByTyped && typed) ? items.filter(v=>v.toLowerCase().includes(typed)) : items;
-  if(!shown.length){
-    dd.innerHTML='<div style="padding:10px" class="small muted">Aucune pièce existante pour cet équipement — tapez une nouvelle pièce, elle sera enregistrée dans l\'intervention.</div>';
-  } else {
-    dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseJobType(this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')
-      + '<div onclick="hideJobTypeDropdown();$(\'jobEquipmentType\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle pièce…</div>';
-  }
-  dd.classList.remove('hidden');
-  if(forceOpen) $('jobEquipmentType').focus();
-}
+function jobTypeItems(){const name=($('jobEquipment')?.value||'').trim();if(!name) return [];return uniqList(db.equipment.filter(e=>(e.name||'').trim()===name).map(e=>e.type));}
+function syncJobEquipmentId(){const name=($('jobEquipment')?.value||'').trim(), type=($('jobEquipmentType')?.value||'').trim();const byName=db.equipment.filter(e=>(e.name||'').trim()===name);const exact=byName.find(e=>(e.type||'').trim()===type);$('jobEquipmentId').value = exact ? exact.id : (byName[0]?.id || '');return exact || null;}
+function fillJobHoursFromPiece(piece){if(!piece) return;$('jobHours').value = isNA(piece.hours) ? 'N/A' : piece.hours;}
+function showJobTypeDropdown(forceOpen, filterByTyped){const dd=$('jobEquipmentTypeDropdown'); if(!dd) return;const name=($('jobEquipment')?.value||'').trim();if(!name){dd.innerHTML='<div style="padding:10px" class="small muted">Choisir d\'abord un équipement.</div>';dd.classList.remove('hidden'); return;}const items=jobTypeItems();const typed=($('jobEquipmentType').value||'').trim().toLowerCase();const shown = (filterByTyped && typed) ? items.filter(v=>v.toLowerCase().includes(typed)) : items;if(!shown.length){dd.innerHTML='<div style="padding:10px" class="small muted">Aucune pièce existante pour cet équipement — tapez une nouvelle pièce, elle sera enregistrée dans l\'intervention.</div>';} else {dd.innerHTML = shown.map(v=>'<div data-val="'+esc(v).replace(/"/g,'&quot;')+'" onclick="chooseJobType(this.dataset.val)" style="padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line,#333)">'+esc(v)+'</div>').join('')+ '<div onclick="hideJobTypeDropdown();$(\'jobEquipmentType\').focus()" style="padding:10px 12px;cursor:pointer;font-weight:700">+ Saisir une nouvelle pièce…</div>';}dd.classList.remove('hidden');if(forceOpen) $('jobEquipmentType').focus();}
 function chooseJobType(v){ $('jobEquipmentType').value=v; hideJobTypeDropdown(); const exact=syncJobEquipmentId(); fillJobHoursFromPiece(exact); }
 function hideJobTypeDropdown(){ const d=$('jobEquipmentTypeDropdown'); if(d) d.classList.add('hidden'); }
-document.addEventListener('click', function(ev){
-  const dd=$('jobEquipmentTypeDropdown');
-  if(dd && !dd.classList.contains('hidden') && !ev.target.closest('#jobEquipmentType') && !ev.target.closest('#jobEquipmentTypeDropdown') && !ev.target.closest('button')) hideJobTypeDropdown();
-});
-function updateJobEquipmentType(autoFillHours){
-  const sel=$('jobEquipmentType');
-  const name=($('jobEquipment')?.value||'').trim();
-  const byName=db.equipment.filter(e=>(e.name||'').trim()===name);
-  if(!name){ sel.value=''; $('jobEquipmentId').value=''; if(autoFillHours) $('jobHours').value=''; }
-  else if(sel.value && !jobTypeItems().some(v=>v.toLowerCase()===sel.value.trim().toLowerCase())){ sel.value=''; $('jobEquipmentId').value=''; }
-  sel.disabled=!name;
-  sel.placeholder = name ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : 'Choisir d\'abord un équipement';
-  const exact=syncJobEquipmentId();
-  if(autoFillHours){
-    if(exact) fillJobHoursFromPiece(exact);
-    else if(byName.length===1) fillJobHoursFromPiece(byName[0]);
-    else if(!sel.value) $('jobHours').value='';
-  }
-}
-function fillJobSelect(){
-  const s=$('jobEquipment');
-  if(!s)return;
-
-  const old=s.value;
-
-  s.innerHTML='<option value="">-- Choisir un équipement --</option>';
-
-  [...new Set(db.equipment.map(e=>(e.name||'').trim()).filter(Boolean))]
-    .sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'}))
-    .forEach(name=>{
-      const option=document.createElement('option');
-      option.value=name;
-      option.textContent=name;
-      s.appendChild(option);
-    });
-
-  // old contient le NOM de l'équipement (option value = nom), pas l'id.
-  // On le restaure tel quel s'il existe encore dans la liste.
-  if(old && [...s.options].some(o=>o.value===old)){
-    s.value=old;
-  }
-  updateJobEquipmentType();
-
-  $('jobDate').value=$('jobDate').value || new Date().toISOString().slice(0,10);
-  if(!$('jobTime').value){
-    const now=new Date();
-    $('jobTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  }
-}
+document.addEventListener('click', function(ev){const dd=$('jobEquipmentTypeDropdown');if(dd && !dd.classList.contains('hidden') && !ev.target.closest('#jobEquipmentType') && !ev.target.closest('#jobEquipmentTypeDropdown') && !ev.target.closest('button')) hideJobTypeDropdown();});
+function updateJobEquipmentType(autoFillHours){const sel=$('jobEquipmentType');const name=($('jobEquipment')?.value||'').trim();const byName=db.equipment.filter(e=>(e.name||'').trim()===name);if(!name){ sel.value=''; $('jobEquipmentId').value=''; if(autoFillHours) $('jobHours').value=''; }else if(sel.value && !jobTypeItems().some(v=>v.toLowerCase()===sel.value.trim().toLowerCase())){ sel.value=''; $('jobEquipmentId').value=''; }sel.disabled=!name;sel.placeholder = name ? 'Choisir parmi les pièces de cet équipement ou saisir une nouvelle' : "Choisir d'abord un équipement";const exact=syncJobEquipmentId();if(autoFillHours){if(exact) fillJobHoursFromPiece(exact);else if(byName.length===1) fillJobHoursFromPiece(byName[0]);else if(!sel.value) $('jobHours').value='';}}
+function fillJobSelect(){const s=$('jobEquipment');if(!s)return;const old=s.value;s.innerHTML='<option value="">-- Choisir un équipement --</option>';[...new Set(db.equipment.map(e=>(e.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{sensitivity:'base'})).forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;s.appendChild(option);});if(old && [...s.options].some(o=>o.value===old)){s.value=old;}updateJobEquipmentType();$('jobDate').value=$('jobDate').value || new Date().toISOString().slice(0,10);if(!$('jobTime').value){const now=new Date();$('jobTime').value=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');}}
 function recordFromEquipment(id){showTab('interventions',document.querySelector('[data-tab="interventions"]'));toggleJobForm(true);$('jobEquipment').value=db.equipment.find(x=>x.id===id)?.name||'';const e=db.equipment.find(x=>x.id===id);updateJobEquipmentType();$('jobEquipmentType').value=e.type||'';$('jobEquipmentId').value=id;$('jobHours').value=isNA(e.hours)?'N/A':e.hours}
 function saveJob(){syncJobEquipmentId();const typedType=($('jobEquipmentType').value||'').trim();const eqName=($('jobEquipment').value||'').trim();const id=$('jobEquipmentId').value||(db.equipment.find(x=>(x.name||'').trim()===eqName&&(x.type||'').trim()===typedType)?.id||db.equipment.find(x=>(x.name||'').trim()===eqName)?.id||'');const e=db.equipment.find(x=>x.id===id),date=$('jobDate').value,time=$('jobTime').value,h=parseHours($('jobHours').value),desc=$('jobDesc').value.trim(),tech=$('jobTech').value.trim();if(!e||!date||!time||!desc||!tech||$('jobHours').value.trim()===''||(h!==null&&h<0)){alert('Complétez les champs obligatoires (compteur : nombre ou N/A, technicien / responsable).');return}if(h!==null&&!isNA(e.last)&&h<e.last){alert('Le compteur saisi est inférieur au dernier entretien enregistré.');return}const job={id:uid(),equipmentId:id,equipmentName:e.name,equipmentType:typedType||e.type||'',date,time,type:$('jobType').value,hours:h,desc,tech:tech};db.jobs.unshift(job);if(job.type==='Entretien préventif'&&h!==null){e.last=h;if(!isNA(e.hours)&&h>e.hours)e.hours=h} $('jobDesc').value='';$('jobTech').value='';toggleJobForm(false);persist().then(renderAll)}
 function renderJobs(){const box=$('jobList');if(!box)return;box.innerHTML='';db.jobs.forEach(j=>{const d=document.createElement('div');d.className='item';const linkedEquipment=db.equipment.find(e=>e.id===j.equipmentId);let equipmentType=j.equipmentType||linkedEquipment?.type||'';if(linkedEquipment&&(equipmentType===linkedEquipment.id))equipmentType=linkedEquipment.type||'';d.innerHTML=`<div class="row between"><strong><span style="color:#ff8c00;font-weight:800">${esc(j.equipmentName)}</span>${equipmentType?' • '+esc(equipmentType):''}</strong><span class="small muted">${esc(j.date)}${j.time?' • '+esc(j.time):''}</span></div><p class="small">${esc(j.type)} • ${fmtHours(j.hours)}${isNA(j.hours)?'':' h'} • ${esc(j.tech||'Responsable non précisé')}</p><p>${esc(j.desc)}</p><div class="actions"><button class="danger" onclick="deleteJob('${j.id}')">Supprimer</button></div>`;box.appendChild(d)});if(!box.children.length)box.innerHTML='<div class="card muted">Aucune intervention enregistrée.</div>'}
@@ -598,76 +187,32 @@ async function changePassword(){const old=$('oldPass').value,a=$('passA').value,
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installPrompt=ev;$('installBtn').style.display='inline-block'});
 async function installApp(){if(!installPrompt){alert('Pour installer : ouvrez le menu du navigateur puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».');return}installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').style.display='none'}
-// Service worker désactivé volontairement : il gardait l'ancienne version en cache
-
-// Synchronisation cloud Firebase.
-
-/* ===== Firebase — MÊME PROJET QUE STOCK (stock-8e896), collection séparée "maintenance" ===== */
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",
-  authDomain: "stock-8e896.firebaseapp.com",
-  projectId: "stock-8e896",
-  storageBucket: "stock-8e896.firebasestorage.app",
-  messagingSenderId: "564178126888",
-  appId: "1:564178126888:web:da11aae770b83095074d1d"
-};
+const FIREBASE_CONFIG = {apiKey: "AIzaSyCm_t1NoJ5B_HMZE611XD_tVasqHSBPMXA",authDomain: "stock-8e896.firebaseapp.com",projectId: "stock-8e896",storageBucket: "stock-8e896.firebasestorage.app",messagingSenderId: "564178126888",appId: "1:564178126888:web:da11aae770b83095074d1d"};
 let cloudSession=null, cloudDirty=false, cloudTimer=null, fbUnsub=null;
-const CLOUD_CFG='gm_supabase_config_v1', CLOUD_SESSION='gm_supabase_session_v1';
-function firebaseReady(){ return true; }
 function fbInit(){ try{ if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG); return true; }catch(e){ cloudMessage('Config Firebase invalide : '+e.message); return false; } }
 function cloudMessage(m){ const el=$('cloudStatus'); if(el) el.textContent=m; }
-function loadCloudFields(){
-  if(!fbInit()) return;
-  firebase.auth().onAuthStateChanged(u=>{
-    if(u){ cloudSession={user:{id:u.uid,email:u.email}}; cloudMessage('Connecté Firebase : '+u.email+' • Synchro Maintenance active'); startFbListener(); cloudPull().catch(()=>{}); }
-    else { cloudSession=null; if(fbUnsub){fbUnsub();fbUnsub=null;} }
-  });
-}
+function loadCloudFields(){if(!fbInit()) return;firebase.auth().onAuthStateChanged(u=>{if(u){ cloudSession={user:{id:u.uid,email:u.email}}; cloudMessage('Connecté Firebase : '+u.email+' • Synchro Maintenance active'); startFbListener(); cloudPull().catch(()=>{}); }else { cloudSession=null; if(fbUnsub){fbUnsub();fbUnsub=null;} }});}
 function fbDoc(){ return firebase.firestore().collection('maintenance').doc(cloudSession.user.id); }
-function startFbListener(){
-  if(fbUnsub) fbUnsub();
-  fbUnsub = fbDoc().onSnapshot(async snap=>{
-    if(!snap.exists || cloudDirty) return;
-    try{
-      const payload=snap.data()?.payload||{}; const ship=(payload.shipName||'').trim();
-      db={equipment:Array.isArray(payload.equipment)?payload.equipment:[], jobs:Array.isArray(payload.jobs)?payload.jobs:[], shipName: ship||db.shipName||''};
-      const blob=await encryptData(db); localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob})); renderAll();
-      cloudMessage('Synchro Firebase Maintenance • '+new Date().toLocaleTimeString());
-    }catch(e){}
-  },()=>{});
-}
+function startFbListener(){if(fbUnsub) fbUnsub();fbUnsub = fbDoc().onSnapshot(async snap=>{if(!snap.exists || cloudDirty) return;try{const payload=snap.data()?.payload||{}; const ship=(payload.shipName||'').trim();db={equipment:Array.isArray(payload.equipment)?payload.equipment:[], jobs:Array.isArray(payload.jobs)?payload.jobs:[], shipName: ship||db.shipName||''};const blob=await encryptData(db); localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob})); renderAll();cloudMessage('Synchro Firebase Maintenance • '+new Date().toLocaleTimeString());}catch(e){}},()=>{});}
 async function cloudSignUp(){ try{ if(!fbInit()) throw Error('Firebase non disponible.'); const email=$('sbEmail').value.trim(), password=$('sbPassword').value; if(!email||password.length<6) throw Error('E-mail + mot de passe cloud de 6 caractères minimum.'); const cred=await firebase.auth().createUserWithEmailAndPassword(email,password); cloudSession={user:{id:cred.user.uid,email}}; cloudDirty=true; cloudMessage('Compte créé. Synchronisation…'); await cloudSync(); }catch(e){ cloudMessage(e.message); } }
 async function cloudLogin(){ try{ if(!fbInit()) throw Error('Firebase non disponible.'); const email=$('sbEmail').value.trim(), password=$('sbPassword').value; if(!email||!password) throw Error('Saisis ton e-mail et ton mot de passe cloud.'); const cred=await firebase.auth().signInWithEmailAndPassword(email,password); cloudSession={user:{id:cred.user.uid,email}}; cloudDirty=false; cloudMessage('Connecté. Récupération des données…'); await cloudSync(); }catch(e){ cloudMessage(e.message); } }
 async function cloudPush(){ if(!cloudSession||!navigator.onLine||!fbInit()) return; await fbDoc().set({payload:{equipment:db.equipment,jobs:db.jobs,shipName:db.shipName||''}, updated_at:new Date().toISOString()}, {merge:true}); cloudDirty=false; cloudMessage('Synchronisé Firebase Maintenance à '+new Date().toLocaleTimeString()); }
 async function cloudPull(){ if(!cloudSession||!navigator.onLine||!fbInit()) return; const snap=await fbDoc().get(); if(snap.exists){ const payload=snap.data()?.payload||{}; db={equipment:Array.isArray(payload.equipment)?payload.equipment:[], jobs:Array.isArray(payload.jobs)?payload.jobs:[], shipName:(payload.shipName||'').trim()||db.shipName||''}; const blob=await encryptData(db); localStorage.setItem(STORE,JSON.stringify({salt:localStorage.getItem(STORE+'_salt'),...blob})); renderAll(); cloudMessage('Données Firebase Maintenance récupérées • '+new Date().toLocaleString()); } else { await cloudPush(); cloudMessage('Espace Firebase Maintenance initialisé avec les données de cet appareil.'); } }
 async function cloudSync(){ try{ if(!navigator.onLine) throw Error('Pas de connexion. Données locales disponibles.'); if(!cloudSession) throw Error('Connecte-toi au compte cloud.'); if(cloudDirty) await cloudPush(); else await cloudPull(); }catch(e){ cloudMessage(e.message); } }
-async function cloudLogout(){ try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){} cloudSession=null; cloudDirty=false; if(fbUnsub){fbUnsub();fbUnsub=null;} localStorage.removeItem(CLOUD_SESSION); if(cloudTimer) clearInterval(cloudTimer); cloudMessage('Déconnecté du cloud. Les données locales sont conservées.'); }
-function cloudAccess(){ return Promise.resolve(null); }
-function saveCloudConfig(){ return {}; }
-function cloudAuth(){ throw Error('Utilise Firebase Auth.'); }
-function cloudRequest(){ throw Error('Utilise Firebase Firestore.'); }
+async function cloudLogout(){ try{ if(fbInit()) await firebase.auth().signOut(); }catch(e){} cloudSession=null; cloudDirty=false; if(fbUnsub){fbUnsub();fbUnsub=null;} if(cloudTimer) clearInterval(cloudTimer); cloudMessage('Déconnecté du cloud. Les données locales sont conservées.'); }
 window.addEventListener('online',()=>{ if(cloudSession){ cloudPush().catch(e=>cloudMessage('Synchronisation en attente : '+e.message)); } });
 window.addEventListener('offline',()=>cloudMessage('Hors ligne : les données sont enregistrées localement.'));
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
-
-loadCloudFields();
-initLock();
-
-async function showSensitive(){
- const p=document.getElementById('sensitivePass').value; const msg=document.getElementById('sensitiveMsg');
- if(!p){msg.textContent='Tape ton mot de passe.';return;}
- try{ const raw=JSON.parse(localStorage.getItem(STORE)); const k=await derive(p, unb64(raw.salt)); await decryptData(raw, k);
-  document.getElementById('sensitiveZone').classList.remove('hidden'); try{ const si=$('shipNameInput'); if(si) si.value=db.shipName||localStorage.getItem(SHIP_STORE)||''; const sm=$('shipNameMsg'); if(sm) sm.textContent=''; }catch(e){} document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';
- }catch(e){ msg.textContent='Mot de passe incorrect.'; }
-}
+loadCloudFields();initLock();
+async function showSensitive(){const p=document.getElementById('sensitivePass').value; const msg=document.getElementById('sensitiveMsg');if(!p){msg.textContent='Tape ton mot de passe.';return;}try{ const raw=JSON.parse(localStorage.getItem(STORE)); const k=await derive(p, unb64(raw.salt)); await decryptData(raw, k);document.getElementById('sensitiveZone').classList.remove('hidden'); try{ const si=$('shipNameInput'); if(si) si.value=db.shipName||localStorage.getItem(SHIP_STORE)||''; const sm=$('shipNameMsg'); if(sm) sm.textContent=''; }catch(e){} document.getElementById('sensitiveGate').classList.add('hidden'); document.getElementById('sensitivePass').value='';}catch(e){ msg.textContent='Mot de passe incorrect.'; }}
 function hideSensitive(){ var z=document.getElementById('sensitiveZone'); var g=document.getElementById('sensitiveGate'); if(z) z.classList.add('hidden'); if(g) g.classList.remove('hidden'); var p=document.getElementById('sensitivePass'); if(p) p.value=''; var m=document.getElementById('sensitiveMsg'); if(m) m.textContent=''; }
-async function resetAllData(){
- if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;
- if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;
- try{ db={equipment:[],jobs:[],shipName:''}; try{localStorage.removeItem(SHIP_STORE);}catch(e){} await persist(); if(typeof renderAll==="function") renderAll(); alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.'); hideSensitive(); }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }
-}
-function startAutoSync(){ if(window.cloudTimer) clearInterval(window.cloudTimer); if(!cloudSession) return; window.cloudTimer=setInterval(function(){ if(navigator.onLine && !cloudDirty && cloudSession){ cloudPull().catch(function(){}); } }, 5000); }
-document.addEventListener('visibilitychange', function(){ if(!document.hidden && cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
-window.addEventListener('focus', function(){ if(cloudSession && navigator.onLine && !cloudDirty){ cloudPull().catch(function(){}); } });
+async function resetAllData(){if(!confirm('ATTENTION : effacer TOUS les équipements et TOUTES les interventions, sur cet appareil ET dans le cloud ?')) return;if(!confirm('Vraiment sûr ? Cette action ne peut pas être annulée. Exporte une sauvegarde avant si tu veux garder tes données.')) return;try{ db={equipment:[],jobs:[],shipName:''}; try{localStorage.removeItem(SHIP_STORE);}catch(e){} await persist(); /* CORRIGE : efface aussi le cloud, sinon le listener ramenait tout */ try{ if(cloudSession && navigator.onLine && fbInit()){ cloudDirty=true; await cloudPush(); cloudDirty=false; } }catch(e){} if(typeof renderAll==="function") renderAll(); alert('Réinitialisation terminée : tous les équipements et interventions ont été effacés, sur cet appareil et dans le cloud.'); hideSensitive(); }catch(e){ alert('Erreur pendant la réinitialisation : '+(e.message||e)); }}
+/* CORRIGE : plus de polling 5s, plus de pull sur visibility/focus. La synchro se fait par le listener Firestore + persist()/cloudPush() quand tu modifies. */
+function startAutoSync(){ /* volontairement vide : le listener Firestore suffit */ }
+</script>
+<div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
+<script>
+(function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){if(location.protocol==='https:'||location.hostname==='localhost'){navigator.serviceWorker.register('./sw.js').then(function(reg){setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000);}).catch(function(){});}});}
+})();
 </script>
 </body></html>
