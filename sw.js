@@ -1,11 +1,11 @@
-/* Maintenance - SW V2 A VIE - corrige V1 */
-const CACHE='maintenance-firebase-v2';
-const FILES=['./','./index.html','./manifest.json','./icon-cle.png'];
+/* SW V6 - OFFLINE A VIE - Releve - corrige V5 */
+const CACHE='maintenance-v6-a-vie';
+const CORE=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(
     caches.open(CACHE).then(async c=>{
-      // Ne pas faire echouer toute l'install si une icone manque
-      for(const f of FILES){ try{ await c.add(f); }catch(err){ console.log('SW: fichier ignore', f); } }
+      // Ajout un par un : si l'icone manque, l'install ne plante plus
+      for(const f of CORE){ try{ await c.add(f); }catch(err){ console.log('SW Maintenance: fichier ignore', f); } }
     }).then(()=>self.skipWaiting())
   );
 });
@@ -15,22 +15,24 @@ self.addEventListener('activate',e=>{
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET') return;
   const url=new URL(e.request.url);
-  // Firebase / gstatic : reseau d'abord, sinon cache, jamais renvoyer index.html comme JS
+  const isNav=e.request.mode==='navigate';
+  // Donnees Firestore : ne jamais les mettre en cache, laisser Firestore gerer l'offline
+  if(url.hostname.includes('firestore.googleapis.com') || (url.hostname.includes('firebase') && url.pathname.includes('firestore'))) return;
+  // Librairies Firebase / Google : reseau d'abord, sinon cache, jamais de blocage offline
   if(url.hostname.includes('firebase')||url.hostname.includes('gstatic')||url.hostname.includes('googleapis')){
-    e.respondWith(fetch(e.request).then(res=>{
-      if(res.ok){ const copy=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy)); }
-      return res;
+    e.respondWith(fetch(e.request).then(r=>{
+      if(r.ok){ const c=r.clone(); caches.open(CACHE).then(cache=>cache.put(e.request,c)); }
+      return r;
     }).catch(()=>caches.match(e.request)));
     return;
   }
-  // Fichiers locaux : cache d'abord, puis reseau + mise a jour du cache
+  // Fichiers locaux : cache d'abord + mise a jour en arriere-plan quand en ligne
   e.respondWith(caches.match(e.request).then(hit=>{
-    const net=fetch(e.request).then(res=>{
-      if(res.ok && url.origin===location.origin){ const copy=res.clone(); caches.open(CACHE).then(c=>c.put(e.request,copy)); }
-      return res;
+    const net=fetch(e.request).then(r=>{
+      if(r.ok && url.origin===location.origin){ const c=r.clone(); caches.open(CACHE).then(cache=>cache.put(e.request,c)); }
+      return r;
     }).catch(()=>hit);
-    // Navigation : si vraiment rien, index.html
-    if(e.request.mode==='navigate') return hit || net.catch(()=>caches.match('./index.html'));
-    return hit || net;
+    if(isNav) return hit || net.catch(()=>caches.match('./index.html'));
+    return hit||net;
   }));
 });

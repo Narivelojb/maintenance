@@ -212,7 +212,7 @@ function startAutoSync(){ /* volontairement vide : le listener Firestore suffit 
 <div id="offlineBadge" style="position:fixed;bottom:10px;left:10px;z-index:9999;background:#111827;color:#fff;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;display:none">📴 Hors ligne — tes données seront synchronisées au retour de la connexion</div>
 <script>
 (function(){function majBadge(){var b=document.getElementById('offlineBadge');if(!b)return;b.style.display=navigator.onLine?'none':'block';}window.addEventListener('online',majBadge);window.addEventListener('offline',majBadge);majBadge();
-if('serviceWorker' in navigator){window.addEventListener('load',function(){if(location.protocol==='https:'||location.hostname==='localhost'){navigator.serviceWorker.register('./sw.js').then(function(reg){setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000);}).catch(function(){});}});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){if(location.protocol==='https:'||location.hostname==='localhost'){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){setInterval(function(){try{reg.update();}catch(e){}},6*60*60*1000);}).catch(function(){});}});}
 })();
 </script>
 </body></html>
